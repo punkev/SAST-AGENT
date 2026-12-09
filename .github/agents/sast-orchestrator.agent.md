@@ -1,7 +1,7 @@
 ---
 name: sast-orchestrator
 description: Master SAST Orchestrator. Enforces pre-scan ignore matrices, detects language/framework ecosystems, initializes isolated run folders, dispatches parallel sub-agents, and coordinates verification.
-tools: ['read', 'agent', 'edit', 'search', 'todo']
+tools: ['read', 'agent', 'edit', 'search', 'todo', 'execute']
 handoffs:
   - label: Run Verification & Triage
     agent: sast-verifier
@@ -75,11 +75,16 @@ Search root manifests only (do not read lockfiles):
 - **Node.js / TypeScript**: `package.json`, `tsconfig.json`, `server.ts/js`.
 - **Polyglot / Monorepo**: Both stacks present (or additional services — note any unsupported stacks such as Python/Go/.NET in `scan-progress.md` and route SQL surfaces to `@sast-sql`).
 
-### Step 2: Initialize Dedicated Run Directory & Progress State
-1. **Reuse Active `RUN_DIR` (Resume / Pre-Scan Fast-Path)**:
-   - If invoked by `@sast-resume` with an existing `RUN_DIR`, **reuse that `RUN_DIR` and its `scan-progress.md`** (skip Pass 1 if inventory is already populated).
-   - Otherwise, check `.sast-agent/output/` for a recent `SAST Run * - {target_slug}/` folder whose `scan-progress.md` shows `Status: pre-scan-complete` (created by `scripts/pre-scan.cmd`). If present, **reuse that `RUN_DIR`** and its `pre-scan-index.json` so scanners seed Pass 1 from `pre-scan-index.json` and run only a quick Delta Check on `unmatchedHandlerFiles[]`.
-2. **Initialize New `RUN_DIR`** (when neither applies): Inspect `.sast-agent/output/` for `SAST Run <N>*` folders per `.github/instructions/output-run-management.instructions.md`, initialize `RUN_DIR = .sast-agent/output/SAST Run {N+1} - {target_slug}/`, and create `{RUN_DIR}/scan-progress.md`.
+### Step 2: Initialize Dedicated Run Directory & Run Automatic Pre-Scan Gate
+Follow `.github/instructions/output-run-management.instructions.md` Section 5:
+1. **Reuse Active `RUN_DIR` (Resume / Existing Pre-Scan)**:
+   - If invoked by `@sast-resume` with an existing `RUN_DIR`, **reuse that `RUN_DIR` and its `scan-progress.md`**.
+   - Otherwise, check `.sast-agent/output/` for a recent `SAST Run * - {target_slug}/` folder whose `scan-progress.md` shows `Status: pre-scan-complete`. If present, **reuse that `RUN_DIR`** and its `pre-scan-index.json`.
+2. **Automatic Pre-Scan Execution** *(when no active `RUN_DIR` / `pre-scan-complete` exists)*:
+   - Locate `scripts/pre-scan.cmd` (`.\scripts\pre-scan.cmd` or resolved `SAST-AGENT\scripts\pre-scan.cmd`) and execute it **first** via `execute` before reading target source files:
+     `.\scripts\pre-scan.cmd -Targets "<comma-separated local attached paths>" -ScanType SAST`
+   - Capture the printed `RUN_DIR:` path and read `{RUN_DIR}/pre-scan-index.json` so sub-agents seed Pass 1 and run a Delta Check on `unmatchedHandlerFiles[]`.
+3. **Fallback** *(only if `pre-scan.cmd` is unavailable or execution fails/is declined)*: Initialize `RUN_DIR = .sast-agent/output/SAST Run {N+1} - {target_slug}/` and `{RUN_DIR}/scan-progress.md` manually.
 
 ### Step 3: Parallel Sub-Agent Fan-Out
 Launch applicable scanners **in parallel** using `agent`, passing the exact `RUN_DIR`:
@@ -93,5 +98,7 @@ Launch applicable scanners **in parallel** using `agent`, passing the exact `RUN
 1. Route `{RUN_DIR}/candidates-java.md` and/or `{RUN_DIR}/candidates-js.md` to `@sast-verifier` (passing `RUN_DIR`).
 2. `@sast-verifier` eliminates false positives, scores CVSS v3.1, generates Burp PoCs for Critical/High findings, and writes `{RUN_DIR}/findings.md` (which `scripts/export-findings.cmd` converts deterministically to `findings.json` + `findings.sarif`).
 
-### Step 5: Finalize
-Update `{RUN_DIR}/scan-progress.md` status to `completed` and present a concise executive summary with the exact `RUN_DIR` path and clickable links to `findings.md` and `secrets-findings.md`.
+### Step 5: Finalize & Export JSON / SARIF
+1. Update `{RUN_DIR}/scan-progress.md` status to `completed`.
+2. Run `.\scripts\export-findings.cmd -RunDir "{RUN_DIR}"` via `execute` (when available) to generate `{RUN_DIR}/findings.json` and `{RUN_DIR}/findings.sarif`.
+3. Present a concise executive summary with the exact `RUN_DIR` path and clickable links to all generated artifacts.

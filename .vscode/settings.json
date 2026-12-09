@@ -1,8 +1,13 @@
 {
+  "chat.useAgentSkills": true,
+  "chat.agentSkillsLocations": {
+    ".github/skills": true
+  },
   "github.copilot.chat.codeGeneration.useInstructionFiles": true,
   "github.copilot.chat.reviewSelection.instructions": [
     ".github/instructions/ignore-patterns.instructions.md",
     ".github/instructions/output-run-management.instructions.md",
-    ".github/instructions/finding-format.instructions.md"
+    ".github/instructions/finding-format.instructions.md",
+    ".github/instructions/skill-authoring.instructions.md"
   ]
 }

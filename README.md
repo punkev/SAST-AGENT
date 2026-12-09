@@ -84,20 +84,22 @@ A specialized, multi-agent Static Application Security Testing (SAST) framework 
 1. Open this repository in VS Code (or have its instructions loaded).
 2. Open **GitHub Copilot Chat**.
 3. **Attach your target project folder(s)** (single or multiple attached folders).
-4. Run a command or invoke a specialized agent:
+4. Run a slash skill (`/`), describe your audit goal in Copilot Agent Mode (auto-discovered via `.github/skills/`), or invoke a specialized `@sast-*` agent directly:
 
-### Available Prompts
+### Available Skills (`/commands`)
 
-| Command | Prompt File | Description |
+| Command | Skill File | Description |
 |---|---|---|
-| `/scan` | `.github/prompts/scan.prompt.md` | **(Recommended)** Runs full automated scan with language auto-detection, surface indexing, taint flow, and secrets discovery |
-| `/scan-sql` | `.github/prompts/scan-sql.prompt.md` | Deep SQLi audit across attached folders (Classic, Blind, Native Query, PL/SQL, 2nd-Order). Saves to `SQL Check Run <N>` |
-| `/scan-secrets` | `.github/prompts/scan-secrets.prompt.md` | Dedicated hardcoded secrets and credentials scan across all folders (with separate production vs. test sections) |
-| `/scan-java` | `.github/prompts/scan-java.prompt.md` | Targeted Two-Pass Java / Spring Boot scan |
-| `/scan-js` | `.github/prompts/scan-js.prompt.md` | Targeted Two-Pass Node.js / TypeScript scan |
-| `/resume-scan` | `.github/prompts/resume-scan.prompt.md` | Resumes an interrupted scan from the target run folder's `scan-progress.md` |
-| `/rescan` | `.github/prompts/rescan.prompt.md` | Re-evaluates indexed surfaces in a brand-new sequential run folder |
-| `/retest` | `.github/prompts/retest.prompt.md` | Verifies whether reported vulnerabilities are fixed, partially fixed, or still exist, and generates Burp PoCs |
+| `/scan` | `.github/skills/scan/SKILL.md` | **(Recommended)** Runs full automated scan with language auto-detection, parallel taint + secrets scan, and verification |
+| `/scan-sql` | `.github/skills/scan-sql/SKILL.md` | Deep SQLi audit across attached folders (Classic, Blind, Native Query, PL/SQL, 2nd-Order). Saves to `SQL Check Run <N>` |
+| `/scan-secrets` | `.github/skills/scan-secrets/SKILL.md` | Dedicated hardcoded secrets and credentials scan across all folders (with separate production vs. test sections) |
+| `/scan-java` | `.github/skills/scan-java/SKILL.md` | Targeted Java / Spring / Struts / Servlet scan |
+| `/scan-js` | `.github/skills/scan-js/SKILL.md` | Targeted Node.js / Express / NestJS / Next.js / TypeScript scan |
+| `/resume-scan` | `.github/skills/resume-scan/SKILL.md` | Resumes an interrupted scan from the target run folder's `scan-progress.md` |
+| `/rescan` | `.github/skills/rescan/SKILL.md` | Re-evaluates indexed surfaces in a brand-new sequential run folder |
+| `/retest` | `.github/skills/retest/SKILL.md` | Verifies whether reported vulnerabilities are fixed, partially fixed, or still exist, and generates Burp PoCs |
+
+> **Tip for scanning external workspaces**: Add `"C:\\path\\to\\SAST-AGENT\\.github\\skills": true` under `chat.agentSkillsLocations` in your VS Code User `settings.json` (or copy `.github/skills/*` into `~/.copilot/skills/`) so Copilot discovers all skills in any workspace.
 
 ---
 
@@ -126,16 +128,17 @@ SAST-AGENT/
 │   │   ├── sql-finding-format.instructions.md     # Dedicated FINDING-SQL-NNN template (Mermaid + Burp PoC)
 │   │   ├── sql-injection-checklist.instructions.md # Exhaustive SQL, PL/SQL & ORM checklist
 │   │   ├── retest-methodology.instructions.md     # Retest verification checklists & verdict matrix
-│   │   └── retest-finding-format.instructions.md  # Retest report markdown format specification
-│   └── prompts/
-│       ├── scan.prompt.md                   # Full automated scan prompt
-│       ├── scan-sql.prompt.md               # Full SQL injection audit prompt
-│       ├── scan-secrets.prompt.md           # Dedicated secrets scan prompt
-│       ├── scan-java.prompt.md              # Targeted Java scan prompt
-│       ├── scan-js.prompt.md                # Targeted Node.js scan prompt
-│       ├── resume-scan.prompt.md            # Resume interrupted scan prompt
-│       ├── rescan.prompt.md                 # Rescan codebase prompt
-│       └── retest.prompt.md                 # Vulnerability fix retest prompt
+│   │   ├── retest-finding-format.instructions.md  # Retest report markdown format specification
+│   │   └── skill-authoring.instructions.md        # Mandate: all new prompts live under .github/skills/
+│   └── skills/
+│       ├── scan/SKILL.md                          # /scan — Full automated SAST skill
+│       ├── scan-sql/SKILL.md                      # /scan-sql — Deep SQL injection audit skill
+│       ├── scan-secrets/SKILL.md                  # /scan-secrets — Hardcoded secrets scan skill
+│       ├── scan-java/SKILL.md                     # /scan-java — Targeted Java/Spring/Struts skill
+│       ├── scan-js/SKILL.md                       # /scan-js — Targeted Node.js/TypeScript skill
+│       ├── resume-scan/SKILL.md                   # /resume-scan — Resume interrupted scan skill
+│       ├── rescan/SKILL.md                        # /rescan — Fresh sequential rescan skill
+│       └── retest/SKILL.md                        # /retest — Vulnerability fix retest skill
 ├── scripts/
 │   ├── pre-scan.ps1                         # Deterministic zero-LLM Pass 1 indexer (creates RUN_DIR)
 │   ├── pre-scan.cmd                         # Windows CMD wrapper (bypasses ExecutionPolicy)
@@ -169,6 +172,7 @@ SAST-AGENT/
 │           ├── retest-report.md             # Retest verdicts, Run-to-Run Diff & Burp PoCs
 │           └── retest-results.json          # Machine-readable retest verdicts
 ├── .gitignore
+├── AGENTS.md                                # Persistent workspace rules & skill-authoring memory
 └── README.md
 ```
 
@@ -200,17 +204,15 @@ Every time any agent runs on one or more attached source folders, **all scan doc
    - Accepts either an issue `.md` file or a prior run's `findings.json`.
    - Contains: `retest-report.md` (with verdicts, Run-to-Run Diff Summary, code traces, and Burp PoCs) and `retest-results.json`.
 
-### Optional Zero-LLM Pre-Scan & Export Fast-Path
-Before running `/scan` on large repositories (or via VS Code **Tasks: Run Task** in `.vscode/tasks.json`):
+### Automatic Pre-Scan & Export Execution (Plus Manual VS Code Tasks)
+Every entry agent (`@sast-orchestrator`, `@sast-java`, `@sast-js`, `@sast-sql`, `@sast-secrets`) now has `'execute'` enabled and **automatically runs `scripts\pre-scan.cmd`** on your attached local path(s) before scanning code (unless an active `RUN_DIR` / `pre-scan-complete` folder is already present), and runs `scripts\export-findings.cmd` afterward to emit `findings.json` + `findings.sarif`.
+
+You can also trigger either script manually or via VS Code **Tasks: Run Task** (`.vscode/tasks.json`):
 ```powershell
 .\scripts\pre-scan.cmd -Targets "C:\path\to\service-a,C:\path\to\service-b" -ScanType SAST
-```
-This initializes `RUN_DIR` with `pre-scan-index.json` (ecosystem, frameworks, hotspots, defense signals, multi-line endpoints/sinks, `unmatchedHandlerFiles[]` for delta review, and Shannon-entropy secret hits) plus a pre-populated `scan-progress.md`, allowing agents to seed Pass 1, run a quick Delta Check on any unmatched handler files, and jump into `Step 1.5` and `Pass 2`.
-
-After the agent writes Markdown reports (`findings.md`, `secrets-findings.md`, or `retest-report.md`), export JSON + SARIF deterministically:
-```powershell
 .\scripts\export-findings.cmd
 ```
+`pre-scan.cmd` supports folders, individual files, and paths with spaces — initializing `RUN_DIR` with `pre-scan-index.json` (ecosystem, frameworks, hotspots, defense signals, multi-line endpoints/sinks, `unmatchedHandlerFiles[]` for delta review, and Shannon-entropy secret hits) plus a pre-populated `scan-progress.md`.
 
 ---
 

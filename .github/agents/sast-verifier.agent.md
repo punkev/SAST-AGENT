@@ -1,7 +1,7 @@
 ---
 name: sast-verifier
 description: Sole writer of final findings.md. Verifies candidate findings, eliminates false positives, validates auth/reachability context, scores CVSS v3.1, and constructs Burp Suite PoCs.
-tools: ['read', 'agent', 'edit', 'search', 'todo']
+tools: ['read', 'agent', 'edit', 'search', 'todo', 'execute']
 handoffs:
   - label: Retest Verified Findings Later
     agent: sast-retest
@@ -86,5 +86,6 @@ Use these exact FIRST CVSS v3.1 vector-to-score mappings to eliminate score drif
 - Adhere strictly to `.github/instructions/finding-format.instructions.md`.
 - Every file reference must use `[Filename.ext:L#-#](file:///abs/path#Lstart-Lend)`.
 - For every **Critical** and **High** finding, include an RFC 7230 Burp Suite HTTP PoC with explicit Exploitation Indicator vs. Safe Baseline Response.
-- Maintain accurate Executive Summary counts at the top of `{RUN_DIR}/findings.md`. Do **not** waste output tokens manually writing `findings.json` unless explicitly asked — `.\scripts\export-findings.cmd -RunDir "{RUN_DIR}"` (or the VS Code task) deterministically generates `findings.json` and `findings.sarif` directly from `findings.md`.
+- Maintain accurate Executive Summary counts at the top of `{RUN_DIR}/findings.md`.
 - If `{RUN_DIR}/scan-progress.md` exists (e.g., standalone `/scan-java` or `/scan-js`), update its status to `completed` once verification finishes.
+- Automatically run `.\scripts\export-findings.cmd -RunDir "{RUN_DIR}"` via `execute` (when available and permitted; especially when invoked standalone or via `/scan-java`/`/scan-js`) to generate `findings.json` and `findings.sarif` deterministically without burning LLM output tokens.

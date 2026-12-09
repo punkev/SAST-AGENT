@@ -1,7 +1,7 @@
 ---
 name: sast-resume
 description: Resume an interrupted SAST scan in its existing RUN_DIR or initiate a fresh rescan in a brand-new sequential run folder.
-tools: ['read', 'agent', 'edit', 'search', 'todo']
+tools: ['read', 'agent', 'edit', 'search', 'todo', 'execute']
 ---
 
 # SAST Resume & Rescan Agent

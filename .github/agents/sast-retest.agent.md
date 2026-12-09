@@ -1,7 +1,7 @@
 ---
 name: sast-retest
 description: SAST Retest Agent. Verifies whether previously reported vulnerabilities (from issue .md or prior findings.json) are fixed, partially fixed, or still exist. Clusters by file, checks sibling patterns, emits Run-to-Run diffs, and generates Burp Suite PoCs.
-tools: ['read', 'agent', 'edit', 'search', 'todo']
+tools: ['read', 'agent', 'edit', 'search', 'todo', 'execute']
 handoffs:
   - label: Deep SQL Audit on Suspicious Fix
     agent: sast-sql
@@ -82,4 +82,4 @@ Apply `.github/instructions/retest-methodology.instructions.md`, plus two mandat
 ### Step 6: Write `{RUN_DIR}/retest-report.md`
 Follow `.github/instructions/retest-finding-format.instructions.md` strictly:
 1. Write `{RUN_DIR}/retest-report.md` with clickable `[Basename.ext:L#-#](file:///abs/path#Lstart-Lend)` links, the Target Host, and (when retesting from `findings.json` or a prior run) the **Run-to-Run Diff Summary** table (`Fixed` / `Partially Fixed` / `Persistent` / `Inconclusive` / `New Sibling`).
-2. `.\scripts\export-findings.cmd -RunDir "{RUN_DIR}"` deterministically parses `{RUN_DIR}/retest-report.md` into `{RUN_DIR}/retest-results.json` (do not waste output tokens rewriting JSON manually unless explicitly requested).
+2. Automatically run `.\scripts\export-findings.cmd -RunDir "{RUN_DIR}"` via `execute` (when available and permitted) to deterministically parse `{RUN_DIR}/retest-report.md` into `{RUN_DIR}/retest-results.json`.

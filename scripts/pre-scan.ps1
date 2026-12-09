@@ -53,12 +53,14 @@ if ($ResolvedTargets.Count -eq 0) {
 }
 
 # Build target_slug matching output-run-management.instructions.md
+$TargetNameSet = New-Object System.Collections.Generic.HashSet[string]([System.StringComparer]::OrdinalIgnoreCase)
 $TargetNames = @()
 foreach ($rt in $ResolvedTargets) {
-    $base = Split-Path -Leaf $rt
+    $slugSource = if (Test-Path -LiteralPath $rt -PathType Leaf) { Split-Path -Parent $rt } else { $rt }
+    $base = Split-Path -Leaf $slugSource
     $clean = ($base -replace '[^A-Za-z0-9._-]', '-')
     if ([string]::IsNullOrWhiteSpace($clean)) { $clean = 'workspace' }
-    $TargetNames += $clean
+    if ($TargetNameSet.Add($clean)) { $TargetNames += $clean }
 }
 if ($TargetNames.Count -eq 1) {
     $TargetSlug = $TargetNames[0]
@@ -204,7 +206,43 @@ function Test-IsSecurityConfig {
 }
 
 $FilesToScan = New-Object System.Collections.Generic.List[string]
+$SeenFilesToScan = New-Object System.Collections.Generic.HashSet[string]([System.StringComparer]::OrdinalIgnoreCase)
 $FilesIgnoredCount = 0
+
+function Add-ScannableFile {
+    param([System.IO.FileInfo]$FileInfo)
+    if ($null -eq $FileInfo -or -not $FileInfo.Exists) { return }
+    $fname = $FileInfo.Name
+    $ext = $FileInfo.Extension.ToLowerInvariant()
+    $norm = $FileInfo.FullName.Replace('\', '/')
+
+    if ($ExcludedFileSet.Contains($fname) -or $ExcludedExts.Contains($ext)) {
+        $script:FilesIgnoredCount++
+        return
+    }
+    $matchedExcl = $false
+    foreach ($er in $ExcludedFileRegexes) {
+        if ($er.IsMatch($norm)) { $matchedExcl = $true; break }
+    }
+    if ($matchedExcl -or ($fname -match '\.(min\.js|min\.css|bundle\.js)$')) {
+        $script:FilesIgnoredCount++
+        return
+    }
+    if ((-not $ShouldScanTests) -and (Test-IsTestFile -FullPath $FileInfo.FullName)) {
+        $script:FilesIgnoredCount++
+        return
+    }
+    $isConfig = Test-IsSecurityConfig -FullPath $FileInfo.FullName
+    if (($AllowedCodeExtensions -contains $ext) -or $isConfig -or ($fname -like '.env*')) {
+        if ($FileInfo.Length -le 1048576) {
+            if ($SeenFilesToScan.Add($FileInfo.FullName)) {
+                $FilesToScan.Add($FileInfo.FullName)
+            }
+        } else {
+            $script:FilesIgnoredCount++
+        }
+    }
+}
 
 function Collect-SourceFiles {
     param([string]$DirPath)
@@ -232,39 +270,16 @@ function Collect-SourceFiles {
     }
 
     foreach ($f in $dirInfo.GetFiles()) {
-        $fname = $f.Name
-        $ext = $f.Extension.ToLowerInvariant()
-        $norm = $f.FullName.Replace('\', '/')
-
-        if ($ExcludedFileSet.Contains($fname) -or $ExcludedExts.Contains($ext)) {
-            $script:FilesIgnoredCount++
-            continue
-        }
-        $matchedExcl = $false
-        foreach ($er in $ExcludedFileRegexes) {
-            if ($er.IsMatch($norm)) { $matchedExcl = $true; break }
-        }
-        if ($matchedExcl -or ($fname -match '\.(min\.js|min\.css|bundle\.js)$')) {
-            $script:FilesIgnoredCount++
-            continue
-        }
-        if ((-not $ShouldScanTests) -and (Test-IsTestFile -FullPath $f.FullName)) {
-            $script:FilesIgnoredCount++
-            continue
-        }
-        $isConfig = Test-IsSecurityConfig -FullPath $f.FullName
-        if (($AllowedCodeExtensions -contains $ext) -or $isConfig -or ($fname -like '.env*')) {
-            if ($f.Length -le 1048576) {
-                $FilesToScan.Add($f.FullName)
-            } else {
-                $script:FilesIgnoredCount++
-            }
-        }
+        Add-ScannableFile -FileInfo $f
     }
 }
 
 foreach ($rt in $ResolvedTargets) {
-    Collect-SourceFiles -DirPath $rt
+    if (Test-Path -LiteralPath $rt -PathType Leaf) {
+        Add-ScannableFile -FileInfo (Get-Item -LiteralPath $rt)
+    } else {
+        Collect-SourceFiles -DirPath $rt
+    }
 }
 
 # ==============================================================================

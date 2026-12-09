@@ -81,3 +81,20 @@ Every run folder is self-contained with all docs and artifacts from that scan:
   - Pass that existing `RUN_DIR` to sub-agents so resumed outputs stay in the same folder.
 - **Rescan Mode (`/rescan`)**:
   - Locate the previous run folder to reuse its discovered attack surface inventory, **then create a brand-new sequential run folder** (`SAST Run {N+1} - {target_slug}/`) with reset `- [ ]` checkboxes so previous run artifacts remain completely intact.
+
+---
+
+## 5. Automatic Pre-Scan Gate & Post-Scan Export Protocol
+
+### A. Mandatory Step 0 Pre-Scan Gate (Before Scanning Source Code)
+- **Delegated Sub-Agent (Active `RUN_DIR` Provided)**: Do **NOT** re-run `pre-scan.cmd` (avoids spawning duplicate run folders during parallel fan-out). Reuse the passed `RUN_DIR` and read `{RUN_DIR}/pre-scan-index.json` if present.
+- **Standalone / Entry Agent (No `RUN_DIR` Provided)**:
+  1. First check `.sast-agent/output/` for a recent folder matching the attached target(s) whose `scan-progress.md` shows `Status: pre-scan-complete`. If present, reuse that `RUN_DIR`.
+  2. Otherwise, check for `scripts/pre-scan.cmd` (`.\scripts\pre-scan.cmd` or resolved `SAST-AGENT\scripts\pre-scan.cmd` when running from another workspace root) and **execute it first** via `execute` before reading target code:
+     - `@sast-orchestrator` → `-ScanType SAST` | `@sast-java` → `-ScanType Java` | `@sast-js` → `-ScanType JS` | `@sast-sql` → `-ScanType SQL` | `@sast-secrets` → `-ScanType Secrets`
+     - Command: `.\scripts\pre-scan.cmd -Targets "<comma-separated local attached paths>" -ScanType <Type>`
+  3. Capture the printed `RUN_DIR:` path, read `{RUN_DIR}/pre-scan-index.json`, and **only then** proceed to Pass 1 Delta Check (`unmatchedHandlerFiles[]`) → Step 1.5 Config → Pass 2 Taint.
+  4. **Graceful Fallback**: If `scripts/pre-scan.cmd` cannot be located, attached paths are non-local, or command execution fails/is declined, initialize `RUN_DIR` manually per Section 1 and execute Pass 1 using `search` + `read`.
+
+### B. Automatic Post-Scan JSON & SARIF Export
+After finalizing `{RUN_DIR}/findings.md`, `{RUN_DIR}/secrets-findings.md` (standalone), or `{RUN_DIR}/retest-report.md`, execute `.\scripts\export-findings.cmd -RunDir "{RUN_DIR}"` (if available and permitted) to generate `findings.json`, `findings.sarif`, and/or `retest-results.json`.
