@@ -1,3 +1,7 @@
+---
+description: Exhaustive SQL, PL/SQL, Native Query, ORM, Blind, and 2nd-Order SQL Injection audit checklist (loaded on demand by @sast-sql).
+---
+
 # SQL & Persistence Layer Injection Audit Checklist
 
 Use this checklist to perform an exhaustive, end-to-end security audit of all controllers, routes, service layers, repositories, ORM mappers, dynamic query builders, and database stored procedures across single or multiple attached project folders.

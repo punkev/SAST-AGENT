@@ -1,28 +1,14 @@
+---
+agent: sast-sql
+description: Run an exhaustive SQL, PL/SQL, Native Query, Blind, and 2nd-Order SQL Injection audit across attached folders.
+---
+
 # Full SQL Injection Audit Across All Layers & Modules
 
-Execute a comprehensive SQL Injection security audit on all attached codebases/folders using the `sast-sql` agent.
+Execute an end-to-end SQL injection audit on all attached codebase folder(s) using `@sast-sql`:
 
-## Execution Instructions
+1. Initialize or inherit an isolated `.sast-agent/output/SQL Check Run {N+1} - {target_slug}/` folder (`RUN_DIR`) per `.github/instructions/output-run-management.instructions.md` (reusing `pre-scan-index.json` in Seed-and-Delta mode if present).
+2. Execute **Phase 1 (Entry & Sink Discovery + Delta Check)**, **Phase 1.5 (Global DB/ORM Config)**, and **Phase 2 (Taint Propagation in batches of 3–5)** using `.github/instructions/sql-injection-checklist.instructions.md`.
+3. Write all verified findings in `{RUN_DIR}/findings.md` adhering to `.github/instructions/sql-finding-format.instructions.md` (`FINDING-SQL-{NNN}` with clickable links, Mermaid flowchart, non-technical justification, vulnerable & fixed code, and mandatory Burp Suite request on every finding), finalize `{RUN_DIR}/summary.md` + `{RUN_DIR}/scan-progress.md`, and run `scripts/export-findings.cmd` for `findings.json` / SARIF.
 
-1. **Multi-Folder Scope**: Analyze all attached folders, modules, and subdirectories (controllers, routes, services, repositories, DAOs, ORM mappers, dynamic query builders, and database stored procedures).
-2. **Sequential Run Output**:
-   - Check `.sast-agent/output/` for existing `SQL Check Run <N>` directories.
-   - Increment to the next sequential run directory: `.sast-agent/output/SQL Check Run {N+1}/`.
-   - Store all findings in `findings.md`, progress in `scan-progress.md`, structured data in `findings.json`, and the executive report in `summary.md`.
-3. **Exhaustive SQL Injection Taxonomy**:
-   - Classic In-Band SQLi (string concatenation, UNION-based, error-based).
-   - Native Query Injections (`createNativeQuery`, `@Query(..., nativeQuery=true)`, raw JDBC, raw ORM queries).
-   - Blind SQL Injection (Boolean-based conditional responses, Time-based sleep/delay execution).
-   - Second-Order / Stored SQL Injection (tainted data retrieved from database/queues and executed in subsequent queries).
-   - PL/SQL & Stored Procedure / Function Injections (`EXECUTE IMMEDIATE`, dynamic PL/pgSQL, `sp_executesql`).
-   - Dynamic Structural Injections (`ORDER BY`, `GROUP BY`, column/table name interpolation, `LIMIT`/`OFFSET`).
-   - ORM / Mapper Injections (MyBatis `${param}`, Hibernate JPQL/HQL, Sequelize/TypeORM/Prisma unsafe raw queries).
-4. **Mandatory Reporting Requirements for EVERY Discovered Issue**:
-   - Hyperlink to the affected file with exact line numbers.
-   - Real vulnerable code snippet from the codebase.
-   - Secure code fix demonstrating safe remediation.
-   - **Sample Burp Suite raw HTTP request ALWAYS included for EVERY issue reported**.
-   - **Mermaid flowchart of data travel from the front-end user to the database engine**.
-   - **Non-technical justification** explaining why the vulnerability occurred and the business risk for non-technical stakeholders.
-
-Do not modify application source code. Do not invent findings without real code evidence.
+Do not modify application source code. Never report unverified findings.

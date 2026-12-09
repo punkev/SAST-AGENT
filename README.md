@@ -95,8 +95,9 @@ A specialized, multi-agent Static Application Security Testing (SAST) framework 
 | `/scan-secrets` | `.github/prompts/scan-secrets.prompt.md` | Dedicated hardcoded secrets and credentials scan across all folders (with separate production vs. test sections) |
 | `/scan-java` | `.github/prompts/scan-java.prompt.md` | Targeted Two-Pass Java / Spring Boot scan |
 | `/scan-js` | `.github/prompts/scan-js.prompt.md` | Targeted Two-Pass Node.js / TypeScript scan |
-| `/resume-scan` | `.github/prompts/resume-scan.prompt.md` | Resumes an interrupted scan from the last checkpoint in `scan-progress.md` |
-| `/rescan` | `.github/prompts/rescan.prompt.md` | Re-evaluates all indexed surfaces with fresh analysis and archives existing report |
+| `/resume-scan` | `.github/prompts/resume-scan.prompt.md` | Resumes an interrupted scan from the target run folder's `scan-progress.md` |
+| `/rescan` | `.github/prompts/rescan.prompt.md` | Re-evaluates indexed surfaces in a brand-new sequential run folder |
+| `/retest` | `.github/prompts/retest.prompt.md` | Verifies whether reported vulnerabilities are fixed, partially fixed, or still exist, and generates Burp PoCs |
 
 ---
 
@@ -112,14 +113,20 @@ SAST-AGENT/
 │   │   ├── sast-java.agent.md               # Two-pass Java/Spring scanner agent
 │   │   ├── sast-js.agent.md                 # Two-pass Node.js/TypeScript scanner agent
 │   │   ├── sast-secrets.agent.md            # Hardcoded secrets scanner (Prod vs. Test)
-│   │   ├── sast-verifier.agent.md           # Verification, FP elimination & PoC agent
-│   │   └── sast-resume.agent.md             # Resume / rescan coordinator agent
+│   │   ├── sast-verifier.agent.md           # Verification, FP elimination & sole writer of findings.md
+│   │   ├── sast-resume.agent.md             # Resume / rescan coordinator agent
+│   │   └── sast-retest.agent.md             # Post-fix retest & Burp PoC verification agent
 │   ├── instructions/
-│   │   ├── ignore-patterns.instructions.md  # Strict pre-scan exclusion rules
-│   │   ├── secret-detection.instructions.md # Secret regexes, signatures & heuristics
-│   │   ├── finding-format.instructions.md   # Report schema, CVSS v3.1, SQL format & Burp PoC rules
-│   │   ├── owasp-checklist.instructions.md  # Comprehensive OWASP 2021 & API 2023 checklist
-│   │   └── sql-injection-checklist.instructions.md # Exhaustive SQL, PL/SQL & ORM checklist
+│   │   ├── ignore-patterns.instructions.md        # Master exclusion mandate (points to ignore-paths.yml)
+│   │   ├── output-run-management.instructions.md  # Isolated per-run RUN_DIR folder standard
+│   │   ├── java-owasp-checklist.instructions.md   # Java/Spring OWASP & CWE Top 25 sink checklist
+│   │   ├── js-owasp-checklist.instructions.md     # Node.js/TS OWASP & CWE Top 25 sink checklist
+│   │   ├── secret-detection.instructions.md       # Secret regexes, signatures & heuristics
+│   │   ├── finding-format.instructions.md         # Standard & composite report schema, CVSS v3.1 & Burp PoC rules
+│   │   ├── sql-finding-format.instructions.md     # Dedicated FINDING-SQL-NNN template (Mermaid + Burp PoC)
+│   │   ├── sql-injection-checklist.instructions.md # Exhaustive SQL, PL/SQL & ORM checklist
+│   │   ├── retest-methodology.instructions.md     # Retest verification checklists & verdict matrix
+│   │   └── retest-finding-format.instructions.md  # Retest report markdown format specification
 │   └── prompts/
 │       ├── scan.prompt.md                   # Full automated scan prompt
 │       ├── scan-sql.prompt.md               # Full SQL injection audit prompt
@@ -127,21 +134,40 @@ SAST-AGENT/
 │       ├── scan-java.prompt.md              # Targeted Java scan prompt
 │       ├── scan-js.prompt.md                # Targeted Node.js scan prompt
 │       ├── resume-scan.prompt.md            # Resume interrupted scan prompt
-│       └── rescan.prompt.md                 # Rescan codebase prompt
+│       ├── rescan.prompt.md                 # Rescan codebase prompt
+│       └── retest.prompt.md                 # Vulnerability fix retest prompt
+├── scripts/
+│   ├── pre-scan.ps1                         # Deterministic zero-LLM Pass 1 indexer (creates RUN_DIR)
+│   ├── pre-scan.cmd                         # Windows CMD wrapper (bypasses ExecutionPolicy)
+│   ├── export-findings.ps1                  # Parses findings/secrets/retest .md -> JSON + SARIF
+│   ├── export-findings.cmd                  # Windows CMD wrapper (bypasses ExecutionPolicy)
+│   ├── json-to-sarif.ps1                    # Exports findings.json to SARIF 2.1.0 (findings.sarif)
+│   └── json-to-sarif.cmd                    # Windows CMD wrapper (bypasses ExecutionPolicy)
 ├── .vscode/
-│   └── settings.json                        # Copilot instruction registrations
+│   ├── settings.json                        # Copilot instruction registrations
+│   └── tasks.json                           # One-click Pre-Scan & Export JSON/SARIF VS Code tasks
 ├── .sast-agent/
 │   ├── config/
 │   │   └── ignore-paths.yml                 # Master pre-scan ignore matrix
-│   └── output/                              # (Generated during scans - gitignored)
-│       ├── SQL Check Run 1/                 # Sequentially created for SQL injection scans
+│   ├── templates/
+│   │   ├── retest-issue-template.md         # Standardized input template for @sast-retest
+│   │   └── pdf-to-retest-prompts.md         # AI prompts to convert PDF pentest reports to .md
+│   └── output/                              # (Generated during scans - gitignored; one folder per run)
+│       ├── SAST Run 1 - orders-api/         # Full orchestrated scan run folder
+│       │   ├── pre-scan-index.json          # Optional deterministic Pass 1 index
+│       │   ├── findings.md                  # Verified vulnerability report
+│       │   ├── findings.json                # Machine-readable findings (SARIF-convertible)
+│       │   ├── secrets-findings.md          # Dual-section secrets report
+│       │   └── scan-progress.md             # Live surface inventory & checklist
+│       ├── SQL Check Run 1 - orders-api/    # Sequentially created for SQL injection scans
 │       │   ├── findings.md                  # Detailed findings report with flowcharts & fixes
 │       │   ├── scan-progress.md             # Scanned components checklist
 │       │   ├── summary.md                   # Executive summary for stakeholders
 │       │   └── findings.json                # Machine-readable findings
-│       ├── scan-progress.md                 # General scan live surface inventory
-│       ├── findings.md                      # General scan verified vulnerability report
-│       └── secrets-findings.md              # Dedicated dual-section secrets report
+│       ├── Secrets Run 1 - orders-api/      # Standalone secrets scan run folder
+│       └── Retest Run 1 - orders-api/       # Vulnerability retest run folder
+│           ├── retest-report.md             # Retest verdicts, Run-to-Run Diff & Burp PoCs
+│           └── retest-results.json          # Machine-readable retest verdicts
 ├── .gitignore
 └── README.md
 ```
@@ -150,20 +176,41 @@ SAST-AGENT/
 
 ## Output Reports
 
-During a scan, output is organized dynamically under `.sast-agent/output/`:
+Every time any agent runs on one or more attached source folders, **all scan documents and artifacts are saved inside a separate, isolated run directory** under `.sast-agent/output/` (per `.github/instructions/output-run-management.instructions.md`):
 
-1. **General Scans**:
-   - `findings.md`: Full architectural and code-level vulnerability report (SQLi, SSTI, RCE, SSRF, Deserialization, Broken Auth, BOLA) with CVSS v3.1 scores, verified source-to-sink call traces, secure fix diffs, and Burp Suite PoCs.
-   - `secrets-findings.md`: Dedicated credentials report separated into Production vs. Test sections.
-   - `scan-progress.md`: Real-time inventory checklist tracking progress.
+1. **General & Language Scans (`@sast-orchestrator`, `@sast-java`, `@sast-js`)**:
+   - Directory: `.sast-agent/output/SAST Run {N+1} - {target_slug}/` (or `Java SAST Run ...` / `JS SAST Run ...` when run standalone).
+   - Contains: `pre-scan-index.json` (when pre-scanned), `findings.md`, `findings.json`, `secrets-findings.md`, and `scan-progress.md`.
+   - *(JSON + SARIF 2.1.0 Export)*: Run `.\scripts\export-findings.cmd -RunDir "{RUN_DIR}"` (or VS Code task `SAST: Export JSON & SARIF for Latest Run`) to deterministically generate `findings.json` and `findings.sarif` directly from Markdown without burning LLM output tokens.
 
 2. **SQL Scans (`@sast-sql`)**:
-   - Organized into sequentially incremented directories: `.sast-agent/output/SQL Check Run 1/`, `SQL Check Run 2/`, etc.
+   - Directory: `.sast-agent/output/SQL Check Run {N+1} - {target_slug}/`.
    - Contains:
      - `findings.md`: Complete report with file/line hyperlinks, vulnerable snippets, secure fixes, mandatory Burp Suite requests, and Mermaid dataflow flowcharts.
      - `scan-progress.md`: Scanned controllers, routes, and data access components.
      - `summary.md`: Executive metrics and taxonomy breakdown for non-technical stakeholders.
      - `findings.json`: Machine-readable structured export.
+
+3. **Secrets-Only Scans (`@sast-secrets`)**:
+   - Directory: `.sast-agent/output/Secrets Run {N+1} - {target_slug}/`.
+   - Contains: `secrets-findings.md`, `findings.json` (masked), and `scan-progress.md`.
+
+4. **Retest Runs (`@sast-retest`)**:
+   - Directory: `.sast-agent/output/Retest Run {N+1} - {target_slug}/`.
+   - Accepts either an issue `.md` file or a prior run's `findings.json`.
+   - Contains: `retest-report.md` (with verdicts, Run-to-Run Diff Summary, code traces, and Burp PoCs) and `retest-results.json`.
+
+### Optional Zero-LLM Pre-Scan & Export Fast-Path
+Before running `/scan` on large repositories (or via VS Code **Tasks: Run Task** in `.vscode/tasks.json`):
+```powershell
+.\scripts\pre-scan.cmd -Targets "C:\path\to\service-a,C:\path\to\service-b" -ScanType SAST
+```
+This initializes `RUN_DIR` with `pre-scan-index.json` (ecosystem, frameworks, hotspots, defense signals, multi-line endpoints/sinks, `unmatchedHandlerFiles[]` for delta review, and Shannon-entropy secret hits) plus a pre-populated `scan-progress.md`, allowing agents to seed Pass 1, run a quick Delta Check on any unmatched handler files, and jump into `Step 1.5` and `Pass 2`.
+
+After the agent writes Markdown reports (`findings.md`, `secrets-findings.md`, or `retest-report.md`), export JSON + SARIF deterministically:
+```powershell
+.\scripts\export-findings.cmd
+```
 
 ---
 

@@ -1,6 +1,11 @@
+---
+applyTo: "**/.sast-agent/output/**/retest-report.md"
+description: Retest report markdown format specification for @sast-retest.
+---
+
 # Retest Finding Report Format Specification
 
-Every retest report written by `@sast-retest` to `.sast-agent/output/retest/` must adhere strictly to the format below.
+Every retest report written by `@sast-retest` inside `{RUN_DIR}/retest-report.md` (e.g., `.sast-agent/output/Retest Run {N+1} - {target_slug}/retest-report.md`, per `.github/instructions/output-run-management.instructions.md`) must adhere strictly to the format below.
 
 ---
 
@@ -138,4 +143,24 @@ This retest was performed using static source code analysis following the verifi
 6. **Consistent Numbering**:
    - Number retest entries sequentially: `RETEST-001`, `RETEST-002`, etc.
    - If retesting issues from a previous SAST report, reference the original `FINDING-NNN` identifier where available.
+
+---
+
+## 5. Run-to-Run Diff Summary & Machine-Readable Export (`{RUN_DIR}/retest-results.json`)
+
+When retesting from a prior scan's `findings.json` (or when emitting structured retest output), include a **Run-to-Run Diff Summary** table right below `Retest Summary` in `retest-report.md`:
+
+```markdown
+## Run-to-Run Diff Summary
+
+| Status | Count | Finding IDs |
+|---|---|---|
+| ✅ **Fixed** | {n} | `FINDING-001`, ... |
+| ⚠️ **Partially Fixed** | {n} | `FINDING-002` |
+| ❌ **Persistent (Not Fixed)** | {n} | `FINDING-003` |
+| 🔍 **Inconclusive** | {n} | — |
+| 🆕 **New Sibling / Regression** | {n} | `RETEST-SIBLING-001` |
+```
+
+And run `.\scripts\export-findings.cmd -RunDir "{RUN_DIR}"` to deterministically parse `retest-report.md` (`## RETEST-{NNN}:`, `**Verdict**:`, `**CWE**:`, `**Current File**:`, `### Verdict Justification`) into `{RUN_DIR}/retest-results.json` without burning LLM output tokens.
 

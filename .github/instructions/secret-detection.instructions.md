@@ -1,3 +1,7 @@
+---
+description: Hardcoded secrets, symmetric key, token, and high-entropy credential detection patterns (loaded on demand by @sast-secrets).
+---
+
 # Comprehensive Secret Detection Heuristics & Signature Matrix
 
 This instruction document defines the complete detection signatures, regular expressions, cryptographic key heuristics, and decoding algorithms for the `@sast-secrets` agent to discover hardcoded credentials across source files, configs, properties, scripts, and test suites.

@@ -1,180 +1,43 @@
+---
+description: Compact fix verification checklists and verdict decision matrix for @sast-retest (loaded on demand by @sast-retest).
+---
+
 # Retest Verification Methodology & Checklist
 
-This instruction file defines the systematic verification methodology that `@sast-retest` must apply when determining whether a reported vulnerability has been properly fixed. Every checklist item must be evaluated before assigning a verdict.
+Apply this methodology before assigning any verdict in `@sast-retest`:
 
----
+## 1. Pre-Verification & Relocation
+1. Parse issue `.md` or prior `findings.json` (Name, CWE, Steps/Entry Point, Affected Files, Target Host) and cluster issues by affected file/module.
+2. Enforce `.sast-agent/config/ignore-paths.yml` during workspace/sibling searches.
+3. Read ±40 lines around reported code; if lines shifted, search within the file; if moved/renamed/deleted, search by class/function/route and document the relocation or removal.
 
-## 1. Pre-Verification Setup
+## 2. Vulnerability-Specific Fix Verification Matrix
 
-Before analyzing any issue:
+| Vulnerability | CWE | Required Fix Verification Checks |
+|---|---|---|
+| **SQL Injection** | CWE-89 | String concat/interpolation removed across ALL query paths & callers; parameterized `?`/`:param`/`#{param}`/`$queryRaw` in place; dynamic identifiers (`ORDER BY`/table/column) validated via strict allowlist; zero MyBatis `${...}` remaining. |
+| **XSS** | CWE-79 | Context-aware output encoding enabled; `th:utext`/`<%- %>`/`{{{...}}}`/`dangerouslySetInnerHTML` removed or sanitized; correct `Content-Type` (no `text/html` on JSON APIs); CSP applied; covers HTML body, attribute, JS, URL contexts. |
+| **SSTI / OGNL** | CWE-1336, CWE-917 | User input never compiled/evaluated as template or OGNL (`%{...}`, `ValueStack`, `SpelExpressionParser`); static/trusted view names; sandboxing/`SimpleEvaluationContext` enabled; Struts DMI disabled. |
+| **SSRF** | CWE-918 | Destination validated against allowlist; DNS resolved **before** check (rebinding safe); private/loopback/metadata IPs (`127.0.0.1`, `10/8`, `172.16/12`, `192.168/16`, `169.254.169.254`, `fd00::/8`) blocked; protocols restricted to `http`/`https`; redirects re-validated. |
+| **Deserialization / XXE** | CWE-502, CWE-611 | Unsafe deserializers removed (`ObjectInputStream`, `enableDefaultTyping`, `Id.CLASS`/`MINIMAL_CLASS`, unsafe YAML); strict type allowlists/validators applied; XML `disallow-doctype-decl=true` + entity limits set. |
+| **Path Traversal / Zip Slip** | CWE-22, CWE-29 | `../`, `..\\`, URL-encoded traversals blocked; canonical path checked *before* I/O with `canonicalPath.startsWith(baseDirCanonical + File.separator)`; Zip Slip entry path check + randomized storage filename. |
+| **RCE / Command Injection** | CWE-78, CWE-94 | `Runtime.exec`, `ProcessBuilder` shell strings, `eval()`, `Function()`, `child_process.exec` removed or converted to parameterized arg arrays (`shell: false`); SpEL/EL/JNDI restricted (`formatMsgNoLookups=true`). |
+| **Broken Access / IDOR** | CWE-639, CWE-284 | Resource-level ownership/tenant authorization enforced at service/repository layer (`WHERE id = :id AND user_id = :currentUser`), not just authentication or controller checks. |
+| **Race Condition / TOCTOU** | CWE-367 | Check-then-act replaced with DB-level atomicity (`SELECT ... FOR UPDATE`, `PESSIMISTIC_WRITE`, `@Version`, or `UPDATE ... WHERE balance >= :amt`), not app-only locks. |
+| **Hardcoded Secrets** | CWE-798 | Literal secret removed from code/configs; loaded dynamically via KMS/Vault/env vars; exposed key rotated; test fixtures strictly isolated and non-functional in prod. |
+| **File Upload** | CWE-434 | Magic bytes verified (`Tika`/`file-type`, not just extension/`Content-Type`); randomized non-executable name stored outside web root with `Content-Disposition: attachment`; file size limits enforced. |
+| **ReDoS** | CWE-1333 | Nested-quantifier/backtracking regex replaced with linear pattern; regex timeout + input length cap enforced prior to matching. |
+| **Log / CRLF Injection** | CWE-93, CWE-117 | `\r`, `\n`, and control chars stripped or structured JSON logging enabled before log writes; sensitive PII/tokens redacted. |
+| **Weak Crypto / PRNG** | CWE-327, CWE-338 | `AES-ECB`/MD5/SHA1 replaced (`AES-GCM`, BCrypt/Argon2, key >= 256/2048-bit); `SecureRandom`/`crypto.randomBytes()` used instead of `Random`/`Math.random()`; unique non-static IVs/nonces. |
+| **Open Redirect** | CWE-601 | Redirect target parsed and host verified against strict domain allowlist (not prefix `startsWith`); protocol-relative `//evil.com` blocked. |
 
-- [ ] Read the issue `.md` file attached in the chat context.
-- [ ] Confirm all mandatory fields are present: Issue Name, Description, CWE, Steps to Reproduce, Affected Files, Target Host.
-- [ ] Load `.sast-agent/config/ignore-paths.yml` and `.github/instructions/ignore-patterns.instructions.md` — respect all exclusions.
-- [ ] Identify the project ecosystem (Java/Spring Boot, Node.js/TypeScript, or Polyglot) from root manifests.
+## 3. Universal Fix Quality Gates & Verdict Matrix
 
----
-
-## 2. Code Location & Relocation Detection
-
-- [ ] Navigate to the originally reported file and line number(s).
-- [ ] If the file exists at the same path, read ±30 lines around the reported location for context.
-- [ ] If the file was **renamed or moved**: Search by class/function/route name. Document new location.
-- [ ] If the file was **deleted**: Check if the endpoint/route was removed entirely. Search for any replacement.
-- [ ] If the **line numbers shifted** (code was added/removed above): Search for the specific vulnerable code pattern within the file.
-
----
-
-## 3. Vulnerability-Specific Verification Checklists
-
-### 3.1 SQL Injection (CWE-89)
-
-- [ ] Is the raw string concatenation / template literal interpolation into SQL removed?
-- [ ] Are ALL query paths now using parameterized statements (`PreparedStatement`, JPA named params `:param`, MyBatis `#{param}`, Prisma tagged templates, Knex `?` bindings)?
-- [ ] Check for **dynamic identifiers** (table names, column names, ORDER BY) — are they validated against an allowlist?
-- [ ] Check for `${...}` in MyBatis XML/annotations — should be `#{...}`.
-- [ ] Are native queries (`@Query(nativeQuery=true)`, `entityManager.createNativeQuery()`) using parameterized bindings?
-- [ ] Does the fix cover ALL callers of the vulnerable method, not just the one reported?
-
-### 3.2 Cross-Site Scripting — XSS (CWE-79)
-
-- [ ] Is user input now properly encoded/escaped before rendering in HTML context?
-- [ ] Check template engine: Is auto-escaping enabled? Are unescaped directives (`th:utext`, `<%- %>`, `{{{...}}}`, `dangerouslySetInnerHTML`) removed or replaced?
-- [ ] Is the Content-Type header set correctly (no `text/html` for API responses)?
-- [ ] Are Content Security Policy (CSP) headers applied?
-- [ ] Does the fix handle all output contexts (HTML body, attribute, JavaScript, URL)?
-
-### 3.3 Server-Side Template Injection — SSTI (CWE-1336)
-
-- [ ] Is user input no longer passed to template compilation/rendering functions?
-- [ ] Are template strings hardcoded or loaded from trusted sources only?
-- [ ] Is sandboxing or restricted execution mode enabled on the template engine?
-- [ ] Check for indirect SSTI via model attribute names or dynamic template selection.
-
-### 3.4 Server-Side Request Forgery — SSRF (CWE-918)
-
-- [ ] Is user-supplied URL/hostname now validated against an allowlist of permitted destinations?
-- [ ] Are private/internal IP ranges blocked (`127.0.0.1`, `10.x.x.x`, `172.16-31.x.x`, `192.168.x.x`, `169.254.169.254`, `fd00::/8`)?
-- [ ] Is URL resolution performed BEFORE the allowlist check (to prevent DNS rebinding)?
-- [ ] Are redirects followed safely (re-validated after redirect)?
-- [ ] Is the protocol restricted to `http`/`https` only (blocking `file://`, `gopher://`, `dict://`)?
-
-### 3.5 Insecure Deserialization (CWE-502)
-
-- [ ] Is untrusted data no longer deserialized with unsafe deserializers?
-- [ ] Are type restrictions / allowlists applied (Jackson `@JsonTypeInfo` with `MINIMAL_CLASS` or allowlisted subtypes)?
-- [ ] Is `ObjectMapper.enableDefaultTyping()` removed or replaced with `activateDefaultTyping()` with a safe validator?
-- [ ] Are XML parsers configured to disable external entities (XXE)?
-
-### 3.6 Path Traversal / Directory Traversal (CWE-22)
-
-- [ ] Is user input sanitized to remove `../`, `..\\`, URL-encoded traversal sequences?
-- [ ] Is the resolved file path validated to be within an expected base directory (canonical path check)?
-- [ ] Are Zip Slip protections in place for archive extraction?
-- [ ] Is the file stored with a randomized name instead of user-supplied filename?
-
-### 3.7 Remote Code Execution — RCE (CWE-78 / CWE-94)
-
-- [ ] Is user input no longer passed to `Runtime.exec()`, `ProcessBuilder`, `eval()`, `Function()`, `child_process.exec()`?
-- [ ] If command execution is necessary, are arguments parameterized (array form) instead of shell-interpolated?
-- [ ] Is SpEL / EL expression evaluation restricted from user input?
-- [ ] Are JNDI lookups disabled or restricted (`log4j2.formatMsgNoLookups=true`, allowlisted protocols)?
-
-### 3.8 Broken Access Control / IDOR / BOLA (CWE-639)
-
-- [ ] Is authorization enforced at the resource level (not just authentication)?
-- [ ] Are object references (IDs) validated against the authenticated user's ownership?
-- [ ] Is the fix applied at the correct layer (service/repository, not just controller)?
-- [ ] Are indirect references or UUIDs used instead of sequential IDs?
-
-### 3.9 Race Condition / TOCTOU (CWE-367)
-
-- [ ] Is the check-then-act pattern now atomic (pessimistic lock, optimistic concurrency, or atomic DB operation)?
-- [ ] Are `SELECT ... FOR UPDATE`, `@Version`, or `UPDATE ... WHERE balance >= amount` patterns in use?
-- [ ] Is the fix applied at the database level (not just application-level synchronization)?
-
-### 3.10 Hardcoded Secrets / Credentials (CWE-798)
-
-- [ ] Is the hardcoded secret removed from source code?
-- [ ] Is the secret now loaded from environment variables, vault, or externalized config?
-- [ ] Has the exposed secret been rotated (new key/token/password generated)?
-- [ ] Are test/mock secrets clearly separated and non-functional in production?
-
-### 3.11 File Upload Vulnerabilities (CWE-434)
-
-- [ ] Is file type validation based on magic bytes (not just extension or Content-Type header)?
-- [ ] Are uploaded files stored with randomized non-executable names?
-- [ ] Are files stored outside the web root or behind a proxy with `Content-Disposition: attachment`?
-- [ ] Are file size limits enforced?
-- [ ] Is antivirus scanning applied (if applicable)?
-
-### 3.12 ReDoS / Regular Expression Denial of Service (CWE-1333)
-
-- [ ] Is the vulnerable regex replaced with a linear-time alternative?
-- [ ] Are regex execution timeouts applied?
-- [ ] Is input length limited before regex processing?
-- [ ] Have nested quantifiers and catastrophic backtracking patterns been eliminated?
-
-### 3.13 Log Injection / CRLF Injection (CWE-93 / CWE-117)
-
-- [ ] Are newlines (`\r`, `\n`) and control characters stripped from log inputs?
-- [ ] Is structured logging (JSON) used instead of string-interpolated log messages?
-- [ ] Are log outputs sanitized to prevent log forging?
-
-### 3.14 Weak Cryptography / PRNG (CWE-327 / CWE-338)
-
-- [ ] Is the weak algorithm replaced (e.g., AES-ECB → AES-GCM, MD5 → SHA-256/bcrypt)?
-- [ ] Is `SecureRandom` / `crypto.randomBytes()` used instead of `Math.random()` / `java.util.Random`?
-- [ ] Are key sizes adequate (AES-256, RSA-2048+)?
-- [ ] Are IVs/nonces unique and not hardcoded?
-
-### 3.15 Open Redirect (CWE-601)
-
-- [ ] Is the redirect URL validated against an allowlist of trusted domains?
-- [ ] Is the URL parsed and the host component checked (not just prefix matching)?
-- [ ] Are protocol-relative URLs (`//evil.com`) blocked?
-
----
-
-## 4. Universal Fix Quality Checks
-
-After the vulnerability-specific checklist, apply these universal quality gates:
-
-### 4.1 Completeness
-- [ ] Does the fix cover ALL code paths that lead to the vulnerable sink, not just the specific one reported?
-- [ ] Are there other callers of the vulnerable function/method that remain unpatched?
-- [ ] Search the codebase for the same vulnerable pattern in other files (e.g., string concatenation SQL in other repositories/DAOs).
-
-### 4.2 Correctness
-- [ ] Is the fix technically sound and aligned with industry best practices?
-- [ ] Does the fix use the correct defense mechanism (parameterization over sanitization, allowlists over blocklists)?
-- [ ] Is the defense applied at the RIGHT layer (before the sink, not after)?
-
-### 4.3 Bypass Resistance
-- [ ] Can the fix be bypassed with encoding tricks (URL encoding, double encoding, Unicode normalization)?
-- [ ] Can alternative input vectors reach the same sink (different parameters, HTTP methods, content types)?
-- [ ] Does the fix handle edge cases (null input, empty string, maximum length, special characters)?
-
-### 4.4 No Regression
-- [ ] Does the fix introduce NEW vulnerabilities?
-- [ ] Does overly broad error handling leak sensitive information?
-- [ ] Does the fix break functionality in a way that might be rolled back?
-
-### 4.5 Defense in Depth
-- [ ] Is the fix applied at a single point of failure, or are multiple layers of defense present?
-- [ ] Is input validation combined with output encoding (for XSS)?
-- [ ] Is parameterization combined with least-privilege database permissions (for SQLi)?
-
----
-
-## 5. Verdict Decision Matrix
-
-Use this matrix to translate checklist results into a verdict:
+Before finalizing, check all 5 gates: **(1) Completeness** (all paths + sibling files patched), **(2) Correctness** (parameterization/allowlists before the sink, not weak blocklists), **(3) Bypass Resistance** (double encoding, alt HTTP methods/content-types, null/empty edges), **(4) No Regression** (no stack trace/info leaks), and **(5) Defense in Depth**.
 
 | Scenario | Verdict |
 |---|---|
-| All checklist items pass. Vulnerable pattern eliminated. No bypass possible. | ✅ **FIXED** |
-| Most items pass, but 1+ code paths remain vulnerable or a bypass exists. | ⚠️ **PARTIALLY FIXED** |
-| Core vulnerable pattern still present. Fix absent or ineffective. | ❌ **NOT FIXED** |
-| Fix appears applied but effectiveness depends on runtime config, external service, or timing. Static analysis cannot confirm. | 🔍 **INCONCLUSIVE** |
-
+| All checklist items & gates pass; no unpatched siblings or bypasses | ✅ **FIXED** |
+| Remediation applied, but 1+ paths, sibling files, or bypass vectors remain | ⚠️ **PARTIALLY FIXED** |
+| Core vulnerable pattern persists or fix is ineffective | ❌ **NOT FIXED** |
+| Fix depends on runtime config, external gateway, or timing unprovable statically | 🔍 **INCONCLUSIVE** |

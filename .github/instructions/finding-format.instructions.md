@@ -1,6 +1,11 @@
+---
+applyTo: "**/.sast-agent/output/**/findings.md"
+description: Standard markdown finding, composite exploit chain, and SQL finding format specification.
+---
+
 # SAST Finding Format Specification
 
-Every finding in `.sast-agent/output/findings.md` must adhere strictly to the structured markdown format below.
+Every finding in `{RUN_DIR}/findings.md` (inside the active run directory under `.sast-agent/output/`, per `.github/instructions/output-run-management.instructions.md`) must adhere strictly to the structured markdown format below.
 
 ---
 
@@ -122,74 +127,9 @@ Use this format when chaining 2 or 3 indirect, lower-severity, or subtle issues 
 
 ---
 
-## 4. Dedicated SQL Injection Finding Structure (`FINDING-SQL-{NNN}`)
+## 4. Dedicated SQL Injection Format (`FINDING-SQL-{NNN}`)
 
-Use this specialized structure for all SQL injection vulnerabilities (Classic, Blind, 2nd-Order, Native Query, PL/SQL, ORM, Dynamic Order By, etc.). 
-
-**Mandatory Requirements for Every SQL Finding:**
-1. Clickable file and line number hyperlink.
-2. Vulnerable code snippet directly from the codebase.
-3. Secure code fix refactored for the specific language/framework.
-4. Sample Burp Suite raw HTTP request **ALWAYS included for EVERY issue reported**.
-5. Mermaid dataflow flowchart tracing the path from the front-end user to the database engine.
-6. Non-technical explanation explaining why the issue happened and the business risk.
-
-```markdown
-## FINDING-SQL-{NNN}: {Title} [{SEVERITY}]
-
-**Injection Sub-Type**: {Native Query | Blind (Time/Boolean) | 2nd Order | PL/SQL Stored Procedure | Classic In-Band | Dynamic Clause/Identifier}
-**CWE**: CWE-89 (SQL Injection) | **OWASP**: A03:2021-Injection
-**File**: [`{relative/path/to/file.ext}:L{start}-L{end}`](file:///{absolute_path}#L{start}-L{end})
-**Endpoint / Component**: `{HTTP_METHOD} {route}` → `{ClassName}.{methodName}()`
-
-### Dataflow Flowchart (Front-End User to Database)
-```mermaid
-flowchart TD
-    A["Front-End User / Client\n(Submits HTTP request)"] -->|Untrusted param: '{param_name}'| B["Controller / Route Handler\n({ControllerFile}:L{line})"]
-    B -->|Transfers unvalidated input| C["Service / Business Layer\n({ServiceFile}:L{line})"]
-    C -->|Concatenates raw input into SQL string| D["Repository / DAO Sink\n({RepositoryFile}:L{line})"]
-    D -->|Executes dynamic unparameterized query| E["Database Engine\n({DB_Engine} Execution)"]
-```
-
-### Non-Technical Justification (Why This Occurred & Business Risk)
-{Plain-English explanation tailored for non-technical stakeholders (management, product owners, auditors) explaining:
-1. Why it happened: How the application combined user-provided text directly into database commands instead of treating it as untrusted data.
-2. The risk: How an attacker can manipulate this command to view unauthorized records, alter data, or bypass authentication.}
-
-### Request / Control Flow Trace
-1. {Entry point parameter binding with file and line}
-2. → {Service layer invocation passing input}
-3. → {Database sink executing dynamic query with file and line} — **SINK**
-
-### Vulnerable Code
-```{language}
-{Actual vulnerable code snippet from the codebase}
-```
-
-### Secure Code Fix
-```{language}
-{Corrected implementation using parameterized queries, PreparedStatement, or allowlist}
-```
-
-### Remediation Steps
-1. {Step 1: Specific coding change required}
-2. {Step 2: Testing or verification required}
-
-### Burp Suite Sample Request (Mandatory for Every Finding)
-```http
-{RAW_HTTP_METHOD} {path_with_query_or_body} HTTP/1.1
-Host: {target_host}
-User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)
-Content-Type: {application/json | application/x-www-form-urlencoded}
-Authorization: Bearer {token_placeholder_if_auth_required}
-
-{request_body_with_injection_test_parameter}
-```
-**Vulnerable Parameter / Header**: `{parameter_name}`
-**Expected Behavior**: {What the server responds with, illustrating how input altered query structure}
-
----
-```
+For `@sast-sql` SQL findings, use `.github/instructions/sql-finding-format.instructions.md` (loaded separately so non-SQL scans avoid loading SQL Mermaid templates).
 
 ---
 
@@ -224,3 +164,9 @@ If the same vulnerability pattern appears in multiple files (e.g., SQL injection
 - `OrderRepository.java` L23: `"SELECT * FROM orders WHERE user_id = " + userId`
 - `ProductRepository.java` L67: `"SELECT * FROM products WHERE name LIKE '%" + name + "%'"`
 ```
+
+---
+
+## 6. Machine-Readable Export (`{RUN_DIR}/findings.json` & SARIF 2.1.0)
+
+Keep the exact Markdown headings (`## FINDING-{NNN}:`, `## FINDING-SQL-{NNN}:`, `## COMPOSITE-{NNN}:`) and bold fields (`**Severity**:`, `**CVSS v3.1**:`, `**CWE**:`, `**File**:`, `**Entry Point**:`). Run `.\scripts\export-findings.cmd -RunDir "{RUN_DIR}"` (or the VS Code task) to deterministically generate `{RUN_DIR}/findings.json` and `{RUN_DIR}/findings.sarif` without spending LLM output tokens rewriting JSON. Never write raw secrets into reports or JSON.

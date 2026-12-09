@@ -1,0 +1,71 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "SAST: Pre-Scan Target Folder (Full SAST)",
+      "type": "shell",
+      "command": "${workspaceFolder}\\scripts\\pre-scan.cmd",
+      "args": [
+        "-Targets",
+        "${input:targetFolders}",
+        "-ScanType",
+        "SAST"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "SAST: Pre-Scan Target Folder (SQL Only)",
+      "type": "shell",
+      "command": "${workspaceFolder}\\scripts\\pre-scan.cmd",
+      "args": [
+        "-Targets",
+        "${input:targetFolders}",
+        "-ScanType",
+        "SQL"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "SAST: Pre-Scan Target Folder (Secrets Only)",
+      "type": "shell",
+      "command": "${workspaceFolder}\\scripts\\pre-scan.cmd",
+      "args": [
+        "-Targets",
+        "${input:targetFolders}",
+        "-ScanType",
+        "Secrets"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "SAST: Export JSON & SARIF for Latest Run",
+      "type": "shell",
+      "command": "${workspaceFolder}\\scripts\\export-findings.cmd",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "targetFolders",
+      "type": "promptString",
+      "description": "Target source folder path(s), comma-separated (e.g., C:\\src\\orders-api,C:\\src\\auth-svc)",
+      "default": "${workspaceFolder}"
+    }
+  ]
+}

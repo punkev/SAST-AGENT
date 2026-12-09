@@ -213,3 +213,7 @@ exceptions:
     - '**/package.json'
     - '**/.env*'
     - '**/web.xml'
+    - '**/struts*.xml'
+    - '**/struts-config*.xml'
+    - '**/struts.properties'
+    - '**/validation.xml'
