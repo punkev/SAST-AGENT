@@ -1,11 +1,13 @@
 version: 2
-description: Comprehensive SAST ignore matrix excluding non-code assets, media, documents, test suites, and build artifacts to maximize LLM context efficiency and prevent scanning non-production code.
+description: Exclusions for attached application files only.
 
-# Patterns to completely ignore and never read during analysis
+# Match paths relative to each attached application root, including its own
+# directory name if that root is itself an excluded directory. Workflow inputs,
+# checkpoints and reports are separate from the assessed application.
+# The section 6 exception is only for the secrets role, standalone or combined.
+# It never overrides exclusions from any other section.
 ignore:
-  # ===========================================================================
   # 1. Media, Graphic, and Asset Files
-  # ===========================================================================
   - '**/*.png'
   - '**/*.jpg'
   - '**/*.jpeg'
@@ -25,9 +27,7 @@ ignore:
   - '**/*.heif'
   - '**/*.avif'
 
-  # ===========================================================================
   # 2. Audio and Video Files
-  # ===========================================================================
   - '**/*.mp4'
   - '**/*.webm'
   - '**/*.mkv'
@@ -46,9 +46,7 @@ ignore:
   - '**/*.wma'
   - '**/*.aiff'
 
-  # ===========================================================================
   # 3. Documents, Spreadsheets, and Presentations
-  # ===========================================================================
   - '**/*.pdf'
   - '**/*.doc'
   - '**/*.docx'
@@ -64,9 +62,7 @@ ignore:
   - '**/*.numbers'
   - '**/*.key'
 
-  # ===========================================================================
   # 4. Fonts
-  # ===========================================================================
   - '**/*.ttf'
   - '**/*.otf'
   - '**/*.woff'
@@ -74,9 +70,7 @@ ignore:
   - '**/*.eot'
   - '**/*.fon'
 
-  # ===========================================================================
   # 5. Compiled Binaries, Archives, and Intermediate Objects
-  # ===========================================================================
   - '**/*.jar'
   - '**/*.war'
   - '**/*.ear'
@@ -103,9 +97,7 @@ ignore:
   - '**/*.obj'
   - '**/*.node'
 
-  # ===========================================================================
   # 6. Test Files, Test Suites, Mocks, and Fixtures (Universal & Framework-Specific)
-  # ===========================================================================
   # Java Test Patterns
   - '**/src/test/**'
   - '**/src/it/**'
@@ -147,9 +139,7 @@ ignore:
   - '**/*.mock.js'
   - '**/*.mock.ts'
 
-  # ===========================================================================
   # 7. Build Artifacts, Dependency Caches, and Bundles
-  # ===========================================================================
   # Java / JVM Build Directories
   - '**/target/**'
   - '**/build/**'
@@ -182,9 +172,7 @@ ignore:
   - '**/pnpm-lock.yaml'
   - '**/bun.lockb'
 
-  # ===========================================================================
   # 8. Version Control & System Metadata
-  # ===========================================================================
   - '**/.git/**'
   - '**/.svn/**'
   - '**/.hg/**'
@@ -195,7 +183,8 @@ ignore:
   - '**/logs/**'
   - '**/.sast-agent/**'
 
-# Explicit exceptions: Security-relevant configuration files must NEVER be skipped
+# Keep relevant configuration in scope within eligible source directories.
+# These names do not override excluded roots, file types or the test policy.
 exceptions:
   scan_security_relevant_config: true
   whitelist_config_patterns:
@@ -211,5 +200,10 @@ exceptions:
     - '**/build.gradle'
     - '**/build.gradle.kts'
     - '**/package.json'
+    - '**/tsconfig.json'
+    - '**/server.ts'
+    - '**/server.js'
+    - '**/app.ts'
+    - '**/app.js'
     - '**/.env*'
     - '**/web.xml'

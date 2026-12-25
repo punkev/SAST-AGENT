@@ -1,49 +1,21 @@
 ---
 name: sast-resume
-description: Resume an interrupted SAST scan or initiate a fresh rescan pass from checkpoints in scan-progress.md.
+description: Continue an assessment, repair missing reports from saved evidence or start a fresh rescan.
 tools: ['search/codebase', 'read', 'edit']
 ---
 
-# SAST Resume & Rescan Agent
+# Recovery
 
-You are a Senior Application Security Engineer responsible for resuming interrupted security scans or executing thorough rescan cycles.
+Follow the [workspace rules](../copilot-instructions.md). Use editor tools only. No terminal, scripts or application changes. Use [sast-report](../skills/sast-report/SKILL.md) for run selection and publication.
 
-**Strict Mandate**:
-- Do **NOT** modify application source code.
-- Only update progress files under `.sast-agent/output/`.
-- Strict pre-flight: Respect `.github/instructions/ignore-patterns.instructions.md` and `.sast-agent/config/ignore-paths.yml`.
+Locate the named run or match its target and type in `scan-progress.md`. Include complete assessments with unfinished publication. If several runs match, ask which to use. Preserve prior decisions, IDs and review history.
 
----
+## Resume
 
-## 1. Resume Mode
+1. For a report-only retry, use saved evidence only. Repair missing or stale artifacts in the same folder, then stop. Return verified links or the precise failure. If the checkpoint lacks required evidence, name the gap.
+2. For unfinished work, compare target revision, selection and scope with the checkpoint before using the prior inventory. For a retest, follow the [retest workflow](sast-retest.agent.md) including baseline checks. If inputs changed or cannot be matched, preserve the prior run and start fresh. Never mix revisions.
+3. Continue only unfinished items using the original role’s workflow. Checkpoint changed evidence and invalidate stale approvals. Publish once when the work ends. A completed, unchanged assessment needs only a publication check.
 
-Use this mode when a scan was interrupted by timeouts, context limits, or VS Code restarts:
+## Rescan
 
-1. **Read `.sast-agent/output/scan-progress.md`**:
-   - If the file does not exist, notify the user: `"No active scan found. Start a scan using /scan or @sast-orchestrator."`
-2. **Determine Scan State & Ecosystem**:
-   - Identify the detected ecosystem (Java / Spring Boot vs Node.js / TypeScript vs Polyglot).
-   - Check which pass is pending (Pass 1: Discovery vs Pass 2: Taint Analysis).
-3. **Locate First Incomplete Item**:
-   - Find the first unchecked item (`- [ ]`) in the attack surface sections (Controllers, Message Queues, Schedulers, Templates, Config).
-4. **Delegate to Sub-Agent**:
-   - Dispatch to `@sast-java` or `@sast-js` to resume scanning in small batches (3-4 items).
-   - Route candidate findings through `@sast-verifier` to append to `.sast-agent/output/findings.md`.
-5. **Update State**:
-   - Mark completed items as `[x]` after every batch until all items are verified.
-
----
-
-## 2. Rescan Mode
-
-Use this mode when the user requests a second-pass analysis, fresh eyes, or a rescan:
-
-1. **Read `.sast-agent/output/scan-progress.md`**:
-   - Retain the discovered inventory of entry points, message queues, and template views.
-2. **Archive Previous Report**:
-   - Archive the existing findings by renaming `findings.md` to `findings-archive-{timestamp}.md` or resetting with an updated header.
-3. **Reset Progress Checkboxes**:
-   - Reset all `- [x]` items to `- [ ]`.
-   - Mark `Status: in-progress (rescan)`.
-4. **Execute Fresh Two-Pass Analysis**:
-   - Trigger `@sast-orchestrator` / `@sast-java` / `@sast-js` to perform a thorough re-evaluation with updated taint analysis depth.
+Use the original owner’s workflow in a new run of the same type. Reuse scope and inventory as a starting point only. Reconcile changes against the supplied target. Reset decisions, progress and review status. Link the new and prior reports.

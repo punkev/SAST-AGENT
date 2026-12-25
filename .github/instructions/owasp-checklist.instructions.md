@@ -1,8 +1,6 @@
-# Comprehensive OWASP, CWE Top 25 & Advanced SAST Vulnerability Checklist
+# Web application review reference
 
-Use this checklist during **Pass 1 (Sink & Source Discovery)** and **Pass 2 (Bidirectional Taint Analysis)** across Java/Spring and Node.js/TypeScript codebases.
-
----
+Examples for the [Java](../agents/sast-java.agent.md) and [JavaScript](../agents/sast-js.agent.md) roles. These sections are not coverage family IDs. Use the [coverage reference](../skills/sast-report/coverage.md) for accounting. No example alone proves a finding.
 
 ## 1. Injection Vulnerabilities (CWE-89, CWE-94, CWE-78, CWE-918, CWE-1336)
 
@@ -41,8 +39,6 @@ Use this checklist during **Pass 1 (Sink & Source Discovery)** and **Pass 2 (Bid
   - `child_process.exec(userInput)`, `child_process.execSync(userInput)`, `child_process.spawn(userInput, { shell: true })`.
   - `eval(userInput)`, `new Function(userInput)()`, `vm.runInThisContext(userInput)`, `vm2` (known sandbox escapes).
 
----
-
 ## 2. Asynchronous & Message Queue Vulnerabilities (CWE-502, CWE-20)
 
 ### Kafka / RabbitMQ / SQS Consumer Injection & Deserialization
@@ -51,8 +47,6 @@ Use this checklist during **Pass 1 (Sink & Source Discovery)** and **Pass 2 (Bid
   - Using Java native serialization or polymorphic JSON deserialization on message queue payloads.
 - **Node.js**:
   - BullMQ, KafkaJS, or `amqplib` workers parsing unvalidated message payloads and performing file system writes, child process calls, or raw database queries.
-
----
 
 ## 3. Deserialization & Software Integrity Failures (CWE-502)
 
@@ -64,16 +58,12 @@ Use this checklist during **Pass 1 (Sink & Source Discovery)** and **Pass 2 (Bid
 - **Node.js**:
   - `node-serialize.unserialize()`, `serialize-javascript`, or unsafe YAML parsers (`js-yaml.load()` on untrusted input).
 
----
-
 ## 4. Prototype Pollution & Object Manipulation (CWE-1321)
 
 - **Node.js**:
   - Recursive object merge/extend on user input: `_.merge({}, req.body)`, `Object.assign({}, req.body)`.
   - Custom deep-clone or property assignment utility functions that do not sanitize `__proto__`, `constructor`, `prototype`.
   - Fastify / Express request body parsers without prototype pollution guards.
-
----
 
 ## 5. Broken Access Control & BOLA / IDOR (CWE-284, CWE-639, CWE-862)
 
@@ -88,8 +78,6 @@ Use this checklist during **Pass 1 (Sink & Source Discovery)** and **Pass 2 (Bid
   - Spring: `@RequestBody` or `@ModelAttribute` binding directly to JPA entity classes with sensitive fields (e.g., `role`, `isAdmin`, `balance`).
   - Node.js: `User.create(req.body)` or `User.update(req.body)` without strict schema filtering or DTOs.
 
----
-
 ## 6. Server-Side Request Forgery — SSRF (CWE-918)
 
 - **Java**:
@@ -97,8 +85,6 @@ Use this checklist during **Pass 1 (Sink & Source Discovery)** and **Pass 2 (Bid
   - Bypasses of naive blacklists (handling `169.254.169.254`, `127.0.0.1`, `0.0.0.0`, `localhost`, `[::1]`, DNS rebinding).
 - **Node.js**:
   - User-controlled URLs passed to `fetch`, `axios.get(req.body.url)`, `got()`, `request()`, `needle()`.
-
----
 
 ## 7. Path Traversal & Zip Slip (CWE-22, CWE-29)
 
@@ -109,8 +95,6 @@ Use this checklist during **Pass 1 (Sink & Source Discovery)** and **Pass 2 (Bid
   - `fs.readFile(path.join(__dirname, req.query.file))`, `res.sendFile(req.query.path)`.
   - Unsanitized archive extraction (`unzipper`, `tar`, `adm-zip`).
 
----
-
 ## 8. Cross-Site Scripting — XSS (CWE-79)
 
 - **Java**:
@@ -119,14 +103,12 @@ Use this checklist during **Pass 1 (Sink & Source Discovery)** and **Pass 2 (Bid
   - Frontend: `dangerouslySetInnerHTML`, `innerHTML`, `v-html`, `document.write()`.
   - Backend: `res.send("<h1>Hello " + req.query.name + "</h1>")`.
 
----
-
 ## 9. Security Misconfiguration & Cryptographic Failures (CWE-16, CWE-327, CWE-798)
 
 - **Java Cryptography Defaults**:
   - Calling `Cipher.getInstance("AES")` without specifying mode (defaults to insecure **`AES/ECB/PKCS5Padding`** in Java).
   - Using static IVs (`new IvParameterSpec(new byte[16])`) or weak RNGs (`java.util.Random`) for tokens.
-  - MD5 / SHA-1 used for password hashing (must use BCrypt, Argon2, PBKDF2).
+  - MD5 / SHA-1 used for password hashing.
 - **Spring Actuator & DevTools Exposure**:
   - `management.endpoints.web.exposure.include=*` exposing `/actuator/heapdump`, `/actuator/env`, `/actuator/mappings`, `/actuator/threaddump`.
   - DevTools active in production classpath or remote debug enabled.
@@ -134,8 +116,6 @@ Use this checklist during **Pass 1 (Sink & Source Discovery)** and **Pass 2 (Bid
   - Permissive CORS (`Access-Control-Allow-Origin: *` with credentials enabled or reflecting `req.headers.origin`).
   - Disabled CSRF on session-authenticated applications.
   - Missing security headers (`Helmet`, `Strict-Transport-Security`, `Content-Security-Policy`).
-
----
 
 ## 10. Resource Exhaustion, ReDoS & Denial of Service (CWE-400, CWE-1333, CWE-776, CWE-409, CWE-834)
 
@@ -160,8 +140,6 @@ Use this checklist during **Pass 1 (Sink & Source Discovery)** and **Pass 2 (Bid
   - **Zip Bombs**: Uncompressed byte threshold missing in archive extraction (allowing small payloads to extract gigabytes of zeroes).
   - **XML Billion Laughs**: Parsing untrusted XML without entity expansion limits (`EntityExpansionLimit`).
 
----
-
 ## 11. Concurrency, Race Conditions & State Pollution (CWE-362, CWE-367, CWE-366)
 
 ### Spring Singleton Bean State Pollution (CWE-362, CWE-366)
@@ -171,18 +149,9 @@ Use this checklist during **Pass 1 (Sink & Source Discovery)** and **Pass 2 (Bid
 
 ### Check-Then-Act Concurrency Flaws / Double-Spend (CWE-367)
 - **Java & Node.js**:
-  - Checking account balances, coupon usage, gift card redemption, or inventory stock in code, followed by a separate update query without database locking:
-    ```
-    // Vulnerable Check-Then-Act
-    if (user.getBalance() >= amount) {
-        user.setBalance(user.getBalance() - amount);
-        userRepository.save(user);
-    }
-    ```
+  - Checking account balances, coupon usage, gift card redemption, or inventory stock in one operation and updating it in another.
   - Missing pessimistic locking (`SELECT ... FOR UPDATE` / `@Lock(LockModeType.PESSIMISTIC_WRITE)`), optimistic locking (`@Version`), or atomic database updates (`UPDATE users SET balance = balance - :amount WHERE id = :id AND balance >= :amount`).
   - File existence checks followed by file creation/writing (`fs.existsSync` -> `fs.writeFileSync`) without atomic file descriptors.
-
----
 
 ## 12. Insecure File Upload & Temporary File Handling (CWE-434, CWE-436, CWE-377, CWE-378)
 
@@ -194,11 +163,9 @@ Use this checklist during **Pass 1 (Sink & Source Discovery)** and **Pass 2 (Bid
 
 ### Insecure Temporary File Creation (CWE-377, CWE-378)
 - **Java**:
-  - `File.createTempFile("prefix", ".tmp")` creates world-readable files on Unix-based operating systems in `/tmp`. Must use `Files.createTempFile()` with explicit POSIX permissions `PosixFilePermissions.asFileAttribute(EnumSet.of(OWNER_READ, OWNER_WRITE))`.
+  - Temporary file permissions. Record actual permissions only when supported by evidence. The API name alone does not establish who can read a file.
 - **Node.js**:
   - Writing temporary files in `/tmp` without strict file modes (`mode: 0o600`).
-
----
 
 ## 13. Log Injection, Sensitive Data Exposure & Error Handling (CWE-117, CWE-532, CWE-209)
 
@@ -214,8 +181,6 @@ Use this checklist during **Pass 1 (Sink & Source Discovery)** and **Pass 2 (Bid
 ### Verbose Error Message Information Disclosure (CWE-209)
 - **Java & Node.js**:
   - `@ExceptionHandler` methods or Express error middleware echoing raw exception messages (`e.getMessage()`), stack traces, raw SQL queries, or internal file paths to client HTTP responses.
-
----
 
 ## 14. SSL/TLS Validation, Insecure Transport & WebSockets (CWE-295, CWE-319, CWE-1385)
 
@@ -235,15 +200,13 @@ Use this checklist during **Pass 1 (Sink & Source Discovery)** and **Pass 2 (Bid
 - **Java & Node.js**:
   - WebSocket handshakes relying on session cookies without validating the `Origin` header or requiring a one-time anti-CSRF token.
 
----
-
 ## 15. Weak Randomness, Session Lifecycle & Cookie Security (CWE-330, CWE-338, CWE-384, CWE-613, CWE-1004, CWE-614)
 
 ### Cryptographically Weak Randomness (CWE-330, CWE-338)
 - **Java**:
-  - Using `java.util.Random` or `ThreadLocalRandom` to generate security-sensitive values (password reset tokens, MFA OTP codes, API keys, session identifiers). Must use `java.security.SecureRandom`.
+  - Using `java.util.Random` or `ThreadLocalRandom` to generate security-sensitive values (password reset tokens, MFA OTP codes, API keys, session identifiers).
 - **Node.js**:
-  - Using `Math.random()` to generate tokens, OTPs, or cryptographic keys. Must use `crypto.randomBytes()` or `crypto.randomInt()`.
+  - Using `Math.random()` to generate tokens, OTPs, or cryptographic keys.
 
 ### Session Fixation & Insufficient Invalidation (CWE-384, CWE-613)
 - **Java & Node.js**:
@@ -254,8 +217,6 @@ Use this checklist during **Pass 1 (Sink & Source Discovery)** and **Pass 2 (Bid
 - **Java & Node.js**:
   - Setting session or authentication cookies without `HttpOnly`, `Secure`, and `SameSite=Lax` or `SameSite=Strict`.
   - Omitting secure cookie prefixes (`__Host-` or `__Secure-`) for sensitive domain-wide cookies.
-
----
 
 ## 16. Open Redirect & HTTP Response Splitting (CWE-601, CWE-113, CWE-644)
 

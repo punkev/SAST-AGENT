@@ -1,84 +1,54 @@
-# Retest Issue Template
+# Prepare a retest issue file
 
-Use this template to describe vulnerabilities for retesting with `@sast-retest`. Copy and fill out one section per issue. Multiple issues can be included in a single file.
+Copy only the Markdown inside the block into `reported-issues.md`. For a preliminary PDF, use the [extraction prompt](pdf-to-retest-prompts.md) instead. Attach the completed file and updated source to the retest agent. This file describes the **original report**. The agent supplies current evidence and verdicts separately.
 
----
+````markdown
+# Reported issues — {project}
 
-## Issue 1
+- Source report: {title, filename, version and date as supplied}
+- Original assessment: {date, target, environment and revision if known}
+- Selection: {All, or exact requested references}
+- Source total: {reported total or Unknown}
+- Extracted: {number of distinct selected issue sections}
+- Unresolved: {unmatched or ambiguous requests, unreadable pages, count discrepancies or None}
 
-### Issue Name
-{Descriptive title of the vulnerability, e.g., "SQL Injection in User Search Endpoint"}
+## Issue RI-001
 
-### Vulnerability Type
-{e.g., SQL Injection, XSS, SSTI, SSRF, RCE, IDOR, Path Traversal, Race Condition, Hardcoded Secret, etc.}
+- Original reference: {exact original ID or Not provided}
+- Title: {original issue name}
+- Source citation: {page, section or other evidence reference}
+- Original severity: {exact original label or Unrated}
+- Classification: {reported type, CWE and score if supplied}
+- Affected component: {feature, module or service}
+- Environment: {optional environment label or redacted host}
 
-### CWE
-{e.g., CWE-89}
+### Original observation
 
-### Original Severity
-{CRITICAL | HIGH | MEDIUM | LOW}
+{Expected behavior, reported deviation, impact and prerequisites. Attribute claims to the source.}
 
-### Issue Description
-{Detailed description of the vulnerability. What is the flaw? What component is affected? What is the impact?}
+### Affected locations
 
-### Steps to Reproduce / Attack Vector
-1. {Step 1: e.g., Navigate to POST /api/v1/users/search}
-2. {Step 2: e.g., Supply a malicious payload in the "query" parameter}
-3. {Step 3: e.g., Observe SQL error in response / unauthorized data returned}
+- L1 — {file and lines, symbol, component or other identifier} — {source citation}
 
-### Affected File(s) and Line(s)
-- `{relative/path/to/file.ext}` — Lines {start}-{end}
-- `{relative/path/to/another-file.ext}` — Lines {start}-{end}
+### Original evidence
 
-### Target Host
-{The host to use in Burp Suite PoC requests, e.g., app.example.com:8443 or 192.168.1.50:8080}
+{Redacted code excerpt or summary of documented observations, verification method and limitations.}
 
-### Original Finding Reference *(Optional)*
-{If this issue came from a previous SAST report, reference the finding ID, e.g., FINDING-003 or FINDING-SQL-002}
+### Remediation and acceptance
 
-### Additional Context *(Optional)*
-{Any extra context: framework version, relevant config, related endpoints, known bypass attempts, etc.}
+{Reported remediation, required outcome and any documented acceptance criteria.}
 
----
+### Notes and gaps
 
-<!--
-To add more issues, copy everything between the --- separators above and paste below.
-Increment the issue number (Issue 2, Issue 3, etc.).
--->
+{Missing or conflicting information, redactions, related IDs and optional developer notes with their source.}
+````
 
-## Issue 2
+## Rules for a reliable handoff
 
-### Issue Name
-{...}
-
-### Vulnerability Type
-{...}
-
-### CWE
-{...}
-
-### Original Severity
-{...}
-
-### Issue Description
-{...}
-
-### Steps to Reproduce / Attack Vector
-1. {...}
-2. {...}
-3. {...}
-
-### Affected File(s) and Line(s)
-- `{...}` — Lines {start}-{end}
-
-### Target Host
-{...}
-
-### Original Finding Reference *(Optional)*
-{...}
-
-### Additional Context *(Optional)*
-{...}
-
----
+- Use one header per report and one `## Issue RI-NNN` section per original finding. Repeat only that section. Assign a unique, stable local key even when an original ID is absent or reused. Preserve keys when selecting a subset. Keep separate observations of the same finding as locations L1, L2 and so on.
+- Give each issue a title or reference, the original concern and at least one way to identify the affected component when available. Keep identifiable issues even if incomplete. If no location is documented, write `Not provided` without a location number. Quote source text containing headings. Do not count blank examples. A missing host, reproduction steps, CWE or exact line number alone does not prevent review.
+- Keep the original severity verbatim. Use `Unrated` if missing. Use `Not provided` or `Unreadable` for other gaps. Use `None` only for a known empty list. Record missing evidence and conflicting statements with their sources. Never supply assumed facts or a fabricated test.
+- Include only safe evidence. Replace entire sensitive values with `[REDACTED]`, including in URLs, logs and code. Summarize any original runtime observations without copying live requests, payloads or personal data.
+- Check that **Extracted** equals the number of real issue sections. Record discrepancies, missing pages and unmatched selections in **Unresolved**. Keep the source total separate. A partial import can still be reviewed.
+- For an existing handoff, select issues by local key, original ID or unambiguous exact title. When sharing a subset, flag IDs or titles also used by omitted findings and include the relevant citations. Without a narrower request, all real issue sections are in scope.
 

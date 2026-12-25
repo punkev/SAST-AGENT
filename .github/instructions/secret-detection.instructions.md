@@ -1,13 +1,11 @@
-# Comprehensive Secret Detection Heuristics & Signature Matrix
+# Secrets reference
 
-This instruction document defines the complete detection signatures, regular expressions, cryptographic key heuristics, and decoding algorithms for the `@sast-secrets` agent to discover hardcoded credentials across source files, configs, properties, scripts, and test suites.
+Reference examples for reviewing reported credential types. Do not run patterns as scripts, decode values, test credentials or retain raw matches. Use the [secrets role](../agents/sast-secrets.agent.md) for handling rules.
 
----
-
-## 1. Cryptographic Keys & Symmetric Encryption Secrets (HIGH PRIORITY)
+## 1. Cryptographic Keys & Symmetric Encryption Secrets
 
 ### Java Symmetric Encryption Keys & Specs
-- **`SecretKeySpec` Instantations**:
+- **`SecretKeySpec` instantiations**:
   - `new SecretKeySpec\s*\(\s*["'][^"'\s]{8,}["']\.getBytes\(\)\s*,\s*["'](AES|DES|DESede|Blowfish|RC4|ChaCha20|HmacSHA256|HmacSHA512|HmacSHA1|HmacMD5)["']\s*\)`
   - `new SecretKeySpec\s*\(\s*new\s+byte\s*\[\s*\]\s*\{[^}]+\}\s*,\s*["'][A-Za-z0-9_-]+["']\s*\)`
   - `new SecretKeySpec\s*\(\s*(Base64\.getDecoder\(\)\.decode|Hex\.decodeHex|DatatypeConverter\.parseBase64Binary|Base64\.decodeBase64)\s*\(\s*["'][A-Za-z0-9+/=_-]{16,}["']\s*\)\s*,\s*["'][A-Za-z0-9_-]+["']\s*\)`
@@ -34,14 +32,12 @@ This instruction document defines the complete detection signatures, regular exp
   - `crypto\.subtle\.importKey\s*\(\s*['"]raw['"]\s*,\s*new\s+TextEncoder\(\)\.encode\(\s*['"][^'"]{8,}['"]\s*\)`
 
 ### Raw Hex & Base64 Key Assignments (Cross-Language)
-- **Hex Encoded Keys (128-bit, 192-bit, 256-bit, 512-bit)**:
+- **Hex-encoded examples**:
   - `(?i)(aes_key|secret_key|crypto_key|encryption_key|symmetric_key|hmac_key|master_key|cipher_key)\s*[:=]\s*["']([0-9a-fA-F]{32}|[0-9a-fA-F]{48}|[0-9a-fA-F]{64}|[0-9a-fA-F]{128})["']`
-- **Base64 Encoded Keys (16, 24, 32, 64 bytes)**:
+- **Base64-encoded examples**:
   - `(?i)(aes_key|secret_key|crypto_key|encryption_key|symmetric_key|hmac_key|master_key|cipher_key)\s*[:=]\s*["']([A-Za-z0-9+/]{22}==|[A-Za-z0-9+/]{32}|[A-Za-z0-9+/]{43}=|[A-Za-z0-9+/]{86}==)["']`
 - **Byte Array Initializer Literals**:
   - `(byte\s*\[\s*\]|Buffer\.from\(\[)\s*(0x[0-9a-fA-F]{1,2}\s*,\s*){7,}0x[0-9a-fA-F]{1,2}`
-
----
 
 ## 2. Asymmetric Private Keys & Certificates
 
@@ -52,8 +48,6 @@ This instruction document defines the complete detection signatures, regular exp
 - **PKCS#8 / PKCS#12 / DER Hex/Base64 Blobs**:
   - `KeyFactory\.getInstance\([^)]+\)\.generatePrivate\(new\s+PKCS8EncodedKeySpec\((Base64\.decode|Hex\.decode)\(["'][^"']+["']\)\)\)`
 
----
-
 ## 3. Webhook & Message Signing Secrets
 
 - **Stripe Webhook Secret**: `whsec_[0-9a-zA-Z]{32,}`
@@ -61,8 +55,6 @@ This instruction document defines the complete detection signatures, regular exp
 - **Shopify Shared Secret**: `shpss_[0-9a-fA-F]{32}`
 - **Slack Signing Secret**: `(?i)(slack_signing_secret|signing_secret)\s*[:=]\s*["'][0-9a-fA-F]{32}["']`
 - **Razorpay Key Secret**: `(?i)(razorpay_secret|key_secret)\s*[:=]\s*["'][0-9a-zA-Z]{24}["']`
-
----
 
 ## 4. Cloud, Infrastructure & SaaS Credentials
 
@@ -88,8 +80,6 @@ This instruction document defines the complete detection signatures, regular exp
 - **SendGrid API Key**: `SG\.[a-zA-Z0-9_\-\.]{66}`
 - **OpenAI API Key**: `sk-[a-zA-Z0-9]{48}`, `sk-proj-[a-zA-Z0-9_\-]{80,}`
 
----
-
 ## 5. Authentication, Tokens, JWT & Session Secrets
 
 - **JWT Signing Keys**:
@@ -99,13 +89,11 @@ This instruction document defines the complete detection signatures, regular exp
 - **JSON Web Tokens (Raw JWT String Literals)**:
   - `eyJh[a-zA-Z0-9_\-]+\.eyJh[a-zA-Z0-9_\-]+\.[a-zA-Z0-9_\-]+`
 - **Basic Auth / Base64 Encoded Strings**:
-  - `Basic\s+[a-zA-Z0-9+/=]{16,}` (Decoded to verify `user:password`)
+  - `Basic\s+[a-zA-Z0-9+/=]{16,}`
   - `Authorization:\s*Basic\s+[a-zA-Z0-9+/=]{16,}`
 - **Session & Cookie Signing Secrets**:
   - `express-session`: `secret:\s*['"][^'"]{8,}['"]`
   - `cookie-parser`: `cookieParser\(['"][^'"]{8,}['"]\)`
-
----
 
 ## 6. Database, Message Broker & Generic Passwords
 
@@ -119,15 +107,3 @@ This instruction document defines the complete detection signatures, regular exp
   - `org\.apache\.kafka\.common\.security\.(plain|scram)\.PlainLoginModule\s+required\s+username=["'][^"']+["']\s+password=["'][^"']+["']`
 - **Generic Password / Credential Properties**:
   - `(?i)(password|passwd|pwd|db_pass|db_password|admin_pass|root_password)\s*[:=]\s*["'][^"'\s]{6,}["']`
-
----
-
-## 7. Shannon Entropy & False-Positive Filtering
-
-When assessing candidate strings:
-1. **Shannon Entropy**: High-entropy strings (> 3.5 for base64, > 3.0 for hex) with length >= 16 characters are strong indicators of generated cryptographic keys or tokens.
-2. **Exclude Obvious Placeholders**:
-   - `password = "password"`, `password = "123456"`, `password = "admin"`
-   - `apiKey = "YOUR_API_KEY"`, `apiKey = "INSERT_API_KEY_HERE"`, `apiKey = "xxxxxxxxxxxx"`
-   - `JWT_SECRET = "CHANGE_ME"`, `token = "test_token_123"`
-   - Dynamic environment lookups: `process.env.*`, `System.getenv(*)`, `@Value("${...}")`

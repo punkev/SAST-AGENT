@@ -1,8 +1,6 @@
 # SQL & Persistence Layer Injection Audit Checklist
 
-Use this checklist to perform an exhaustive, end-to-end security audit of all controllers, routes, service layers, repositories, ORM mappers, dynamic query builders, and database stored procedures across single or multiple attached project folders.
-
----
+Reference examples for the [SQL role](../agents/sast-sql.agent.md). A pattern is not a verdict. Use the [evidence protocol](../skills/sast-report/review.md) for review decisions and the [reporting skill](../skills/sast-report/SKILL.md) for outputs.
 
 ## 1. SQL Injection Taxonomy & Vulnerability Patterns
 
@@ -85,41 +83,9 @@ Use this checklist to perform an exhaustive, end-to-end security audit of all co
   - Concatenating page size or offset parameters without casting to strict integers.
 
 ### H. Multi-Statement & Stacked Query Injections
-- [ ] Drivers or database engines configured with multi-query execution enabled (e.g., MySQL `allowMultiQueries=true`, PostgreSQL, SQL Server), allowing an attacker to terminate the first query with a semicolon `;` and execute arbitrary subsequent statements (`DROP`, `INSERT`, `UPDATE`, administrative procedures).
+- [ ] Multiple statements per operation. Keep environment assumptions separate from verified behavior.
 
----
-
-## 2. End-to-End Taint Tracing Workflow
-
-For every endpoint or handler, systematically trace taint propagation:
-
-```
-[HTTP Entry / Message Consumer]
-       │
-       ▼ (Extracts: @RequestParam, @PathVariable, @RequestBody, DTO, Query Params, Headers)
-[Controller / Router Layer]
-       │
-       ▼ (Passes variables to service methods)
-[Service / Business Layer]
-       │
-       ▼ (Assembles business data, constructs filter/query DTOs)
-[Repository / DAO / ORM Layer]
-       │
-       ▼ (Builds query string: Native Query, JPQL, MyBatis XML, Raw SQL)
-[Database Driver / Engine Sink]
-```
-
-1. **Source Identification**: Locate where user-controlled inputs enter (HTTP controllers, WebSocket messages, GraphQL queries, message queue listeners, file uploads).
-2. **Transformations & Sanitization**: Inspect all string manipulation, encoding, validation regexes, or ORM method invocations between source and sink.
-3. **Sink Verification**: Inspect the exact method call that delivers the SQL string to the database connection.
-4. **Identify False Positives**:
-   - Verify if a prepared statement is actually used (`PreparedStatement`, parametrized query with `?` or `:name`).
-   - Verify if an allowlist is enforced before string interpolation (e.g., `Set<String> ALLOWED_COLUMNS = Set.of("id", "name", "date")`).
-   - Verify if integer parsing (`Integer.parseInt()`) occurs prior to interpolation.
-
----
-
-## 3. Secure Remediation Best Practices
+## 2. Secure Remediation Best Practices
 
 For every identified vulnerability, recommend the appropriate defensive pattern:
 
