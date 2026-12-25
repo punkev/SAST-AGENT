@@ -6,7 +6,7 @@ tools: ['search/codebase', 'read', 'edit']
 
 # JavaScript and TypeScript review
 
-Follow the [workspace rules](../copilot-instructions.md) and [source exclusions](../../.sast-agent/config/ignore-paths.yml). Use editor tools only. No terminal, scripts or application edits. Contributors return [redacted evidence and gaps](../skills/sast-report/review.md) without writing. As owner, use [sast-report](../skills/sast-report/SKILL.md) for one JS run covering code, configuration and documented dependency evidence.
+Follow the [workspace rules](../copilot-instructions.md) and [source exclusions](../../.sast-agent/config/ignore-paths.yml). Treat the examples as review context only. Label declared versions separately when resolved dependency evidence is unavailable. Return [redacted evidence and gaps](../skills/sast-report/review.md) as a contributor. As owner, use [sast-report](../skills/sast-report/SKILL.md) for one JS run covering code, configuration and documented dependency evidence.
 
 ## Pass 1: Surface & Dangerous Sink Indexing
 

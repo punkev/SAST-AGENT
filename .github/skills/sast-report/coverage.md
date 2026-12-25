@@ -54,7 +54,7 @@ Full web reviews cover all 42 families. Java and JS default to all 42 in their o
 | ID | Family | Scope | Coverage state | Contributor and evidence | Issue IDs | Gap or reason |
 |---|---|---|---|---|---|---|
 
-List each in-scope ID once, in order. Link retained report IDs. Cite the inventory of reviewed and omitted components for this target and source snapshot. Neither a finding count nor excluded records establish coverage. A disputed finding can still have a documented review.
+List each in-scope ID once, in order. Link retained report IDs. Cite the inventory of reviewed and omitted components for this target and source snapshot. Neither a finding count nor excluded records establish coverage. A disputed claim alone does not determine coverage. Count a timed out or truncated module as unfinished unless other evidence covers it.
 
 Choose one state per in-scope family, in this order.
 

@@ -1,6 +1,6 @@
 # Retest report template
 
-Use only the redacted results saved for this run. Follow the [decision rules](../../instructions/retest-methodology.instructions.md) and [review protocol](review.md). Write `RUN_DIR/retest-report.md`. Keep the opening first and repeat the detail block once per selected issue, including blocked and unfinished items. Escape supplied Markdown and remove all example text. For zero selected issues, keep the summary, coverage, reason and limitations. Omit the issue index, detail headings and sample rows. Unmatched requests make the assessment Partial. Assign verdicts only to matched issues.
+Write `RUN_DIR/retest-report.md` from saved redacted results. Apply the [decision rules](../../instructions/retest-methodology.instructions.md) and [review protocol](review.md). Replace examples. Include every selected issue, even if blocked or unfinished. With zero matches keep summary, coverage, reason and limits. Omit index and details. Unmatched requests make the assessment Partial and receive no verdict.
 
 ## Opening
 
@@ -9,7 +9,7 @@ Use only the redacted results saved for this run. Follow the [decision rules](..
 
 ## Executive summary
 
-{What was requested, what changed, which issues remain open, what could not be verified and the highest-priority next action.}
+{Request, changes, open issues, unknowns and first action.}
 
 - Run and report revision: {run, revision and assessment date if available}
 - Baseline: {original report, assessment date, revision, handoff and citations}
@@ -18,18 +18,18 @@ Use only the redacted results saved for this run. Follow the [decision rules](..
 - Review: {actual review mode, reviewer if applicable, scope and unresolved disagreements}
 - Selection: {all or exact request, whole-report total, extracted, selected, excluded and unresolved requests}
 - Progress: {Assessed, Blocked, In review and Pending counts, assessed / reported locations and unknown totals}
-- Outcomes: {Fixed count, confirmed open count with IDs, Inconclusive count with IDs}
+- Outcomes: {Fixed count, confirmed open count with IDs, regressions within open, Unable to Verify count with IDs}
 
-| Original severity | Fixed | Partially fixed | Not fixed | Inconclusive | Total |
-|---|---:|---:|---:|---:|---:|
-| {one row per original label} | {n} | {n} | {n} | {n} | {n} |
-| Total | {n} | {n} | {n} | {n} | {selected} |
+| Original severity | Fixed | Partially Fixed | Not Fixed | Regression Detected | Unable to Verify | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| {one row per original label} | {n} | {n} | {n} | {n} | {n} | {n} |
+| Total | {n} | {n} | {n} | {n} | {n} | {selected} |
 
 ### Coverage and unresolved requests
 
-{Requested references without a unique match, affected pages, count discrepancies, exclusions and their effect. Identify the evidence needed to finish.}
+{Unmatched requests, pages, count discrepancies, exclusions, impact and missing evidence.}
 
-{Known in-scope families and counts for Reviewed, Partial, Needs external evidence, Not reviewed and Not applicable. Include excluded and undetermined counts, incomplete scope and unmapped issues.}
+{Counts by scope and coverage state, unresolved families and unmapped issues.}
 
 [Coverage](coverage.md) · [Checkpoint](scan-progress.md)
 
@@ -56,7 +56,7 @@ Use only the redacted results saved for this run. Follow the [decision rules](..
 
 #### Original observation and required outcome
 
-{Describe the reported problem, historical impact, original evidence, expected correction and required criteria. Attribute any developer claim separately. Identify derived criteria.}
+{Problem, historical impact, evidence, intended correction and criteria. Label derived criteria and attribute developer claims.}
 
 #### Verification by location
 
@@ -66,13 +66,11 @@ Use only the redacted results saved for this run. Follow the [decision rules](..
 
 #### Changes and supporting evidence
 
-{Explain how each location was matched and what the comparison shows. Cite original and current paths, symbols, lines or evidence identifiers. Include short, redacted original and actual corrected or remaining excerpts when available. Explain omissions, conflicts or retirement evidence.}
+{Justify each match with cited paths, symbols, lines or evidence IDs. Give short redacted before and after excerpts. Explain omissions, conflicts or retirement. For regression cite the verified intervening correction and current failure of that requirement.}
 
 #### Decision and remaining work
 
-{Explain which results determine the verdict, what is verified for this target, residual impact, unresolved locations and dependencies. Distinguish historical impact from current risk.}
-
-{Give the next correction or evidence needed for each remaining gap. Label any suggested code as proposed. For a verified correction, describe how to guard against regression.}
+{Decisive evidence for this target, remaining impact, unresolved locations and next actions. Label proposals and give regression checks for verified fixes.}
 
 - Expected outcome: {safe acceptance check and expected behavior}
 - Observed outcome: {attributed supplied result with scope and date, or Not run — static review only}
@@ -84,9 +82,6 @@ Use only the redacted results saved for this run. Follow the [decision rules](..
 
 End the report with `## Methodology and limitations`. State the source scope, comparison method, exclusions, evidence limits, runtime status and outstanding actions. Do not include credentials, raw requests or payloads. Never present a proposal as an observed change.
 
-Before saving, check the following.
-
-- Every selected key maps to exactly one stable `RETEST-NNN` ID in the checkpoint, index and details. Use headings containing only the ID for reliable anchors. Multiple locations or repeated selectors do not add issues. Unmatched requests have no invented detail or verdict.
-- All four state counts sum to selected issues. All four verdict counts independently sum to the same total. Confirmed open equals Partially fixed plus Not fixed. Keep Inconclusive visible and separate. Preserve Informational, custom labels and Unrated. Each issue counts once in its original severity row, including Fixed.
-- Reconcile each verdict with its evidence rows. For unfinished work, state what remains unchecked. Preserve unknown totals and unresolved requests. Explicitly distinguish a verified empty baseline from a selection that could not be resolved.
-- Verify links, location counts, redaction, coverage, limitations and review mode against this revision. A report can be Saved while the assessment is Partial.
+- Map each selected key once to a stable `RETEST-NNN` ID across checkpoint, index and ID-only headings. Preserve custom severities, Informational and Unrated.
+- The four state counts and five verdict counts must each sum to selected issues. Confirmed open = Partially Fixed + Not Fixed + Regression Detected. Keep Unable to Verify separate.
+- Check verdicts against evidence rows. Disclose unfinished work, unknown totals and unresolved requests. Distinguish verified empty baselines from failed selection. Saved reports may be Partial.

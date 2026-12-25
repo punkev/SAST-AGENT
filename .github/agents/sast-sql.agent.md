@@ -6,7 +6,7 @@ tools: ['search/codebase', 'read', 'edit']
 
 # SQL review
 
-Follow the [workspace rules](../copilot-instructions.md) and [source exclusions](../../.sast-agent/config/ignore-paths.yml). Use editor tools only. No terminal, scripts or application edits. Contributors return [redacted evidence and gaps](../skills/sast-report/review.md) without writing. As owner, use [sast-report](../skills/sast-report/SKILL.md) for one SQL run across the attached modules.
+Follow the [workspace rules](../copilot-instructions.md) and [source exclusions](../../.sast-agent/config/ignore-paths.yml). Treat the examples as review context only. Report unknown module and endpoint counts explicitly. Return [redacted evidence and gaps](../skills/sast-report/review.md) as a contributor. As owner, use [sast-report](../skills/sast-report/SKILL.md) for one SQL run across the attached modules.
 
 ## Phase 1: Multi-Folder Discovery & Entry Point Inventory
 

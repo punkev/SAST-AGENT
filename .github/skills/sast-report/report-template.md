@@ -1,6 +1,6 @@
 # Markdown report template
 
-Use saved evidence. Lead with the affected component, impact and first action. Omit unused blocks and empty headings. State shared limitations once. Escape supplied Markdown, including table separators, links and code fences. Resolve verified links relative to the output file.
+Use saved evidence. Omit empty blocks. State shared limits once. Escape table separators, links and fences. Use relative links.
 
 ## Report opening
 
@@ -9,7 +9,7 @@ Use saved evidence. Lead with the affected component, impact and first action. O
 
 ## Executive summary
 
-{What was reviewed, what was found, who could be affected and what to fix first.}
+{Scope, confirmed impact, affected users and first action.}
 
 | Run | Status | Generated (UTC) | Scope and coverage | Limitations |
 |---|---|---|---|---|
@@ -18,10 +18,13 @@ Use saved evidence. Lead with the affected component, impact and first action. O
 | Status | Critical | High | Medium | Low | Informational | Unrated | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Confirmed | {n} | {n} | {n} | {n} | {n} | {n} | {n} |
-| Needs review | {n} | {n} | {n} | {n} | {n} | {n} | {n} |
+| Potential | {n} | {n} | {n} | {n} | {n} | {n} | {n} |
+| Insufficient Evidence | {n} | {n} | {n} | {n} | {n} | {n} | {n} |
 | Total | {n} | {n} | {n} | {n} | {n} | {n} | {n} |
 
-{Type-specific breakdown, if applicable.}
+{Separate unresolved entries. Potential requires manual verification. Add relevant breakdowns.}
+
+**Method and retest status** — {Evidence sources, independent checks, runtime limits and retest reference or No retest supplied.}
 
 ### Coverage and review
 
@@ -44,10 +47,10 @@ Use saved evidence. Lead with the affected component, impact and first action. O
 ## Findings
 ```
 
-- Fill every severity column and count each retained ID once. Keep custom labels in the details and use Unrated unless a mapping is supplied. Show unknown coverage separately from zero.
-- For zero retained IDs omit the index, findings heading and details. Retain any required group summaries. Say “No issues identified in the reviewed scope” only for completed work. Otherwise say “No issues recorded so far” and list gaps.
-- Sort the index by severity within groups. Use stable ID-only headings (`FINDING-001` onward). Qualify overlapping paths with distinct project roots in the index and details. Link only verified, encoded source paths and lines. Otherwise cite them as text.
-- Full and mixed reports use three peer sections for code, production and configuration secrets, and test and fixture secrets. Secrets-only reports use the last two. Distinguish reviewed empty groups from excluded or unavailable groups.
+- Count each ID once. Fill all severity cells. Preserve custom labels in details, using Unrated without a supplied mapping.
+- With zero IDs omit index and details. Say “No issues identified in the reviewed scope” only for completed work. Otherwise say “No issues recorded so far” and list gaps.
+- Sort each group by severity. Use stable ID-only headings (`FINDING-001` onward). Qualify overlapping paths by root. Link verified, encoded paths and lines only.
+- Full and mixed reports group code, production/configuration secrets and test/fixture secrets. Secrets-only uses the last two. Summarize reviewed empty, excluded and unavailable groups separately.
 
 ## Repeat for each issue
 
@@ -58,15 +61,17 @@ Use saved evidence. Lead with the affected component, impact and first action. O
 
 | Severity | Status | Classification | Affected component |
 |---|---|---|---|
-| {rating} | {status} | {supported classifications and any supplied, substantiated score and vector} | {service, route, worker or configuration} |
+| {rating} | {status} | {supported CWE, OWASP category with edition, supplied CVSS version, score and vector} | {service, route, worker or configuration} |
+
+**Original references** — {Source IDs and aliases, linked evidence when available.}
 
 **Why this severity** — {Impact, exposure and prerequisites that justify the rating.}
 
-**Evidence and confidence** — {Family IDs, contributor, confidence level and basis. Include any disputed conclusion and the outstanding question.}
+**Evidence and confidence** — {Family IDs, contributor, level, rationale and disputes.}
 
 #### Description
 
-{Expected behavior and observed deviation.}
+{Expected behavior, observed deviation or open question and supported root cause.}
 
 #### Where and how it was found
 
@@ -76,7 +81,7 @@ Use saved evidence. Lead with the affected component, impact and first action. O
 
 #### Impact
 
-{In plain language, describe who needs what access, what they could cause, and whose data or work could be affected. Distinguish possible consequences from observed harm.}
+{Plain-language prerequisites, scenario, technical and business impact. Distinguish possible and observed harm.}
 
 #### Source evidence
 
@@ -88,10 +93,10 @@ Use saved evidence. Lead with the affected component, impact and first action. O
 
 #### Correction
 
-{Label as Proposed fix or Verified current code, with provenance.}
+{Proposed fix or Verified current code, with provenance.}
 
 ```{language}
-{Concrete correction for this language and framework or the observed fixed code}
+{Framework-specific correction or observed fixed code}
 ```
 
 **Rationale** — {How the correction addresses the cause.}
@@ -125,12 +130,12 @@ Host: example.invalid
 [Back to issue index](#issue-index)
 ````
 
-- For Needs review, state the unresolved claim and evidence needed to decide it. Omit unsupported scores. If code is unavailable, cite the observation and describe the proposed change in prose. Never fabricate excerpts, line numbers or results.
-- For configuration issues show the setting and correction. Label untested proposals.
-- Include a benign request only for evidenced HTTP checks, with synthetic values. Never send requests or include credentials, exploit or bypass payloads. Otherwise omit the HTTP block and describe a local check.
+- For Potential and Insufficient Evidence, lead with the question and missing evidence. Omit speculative fixes and reproduction steps. Never invent code, locations, ratings or results.
+- For confirmed issues without code, describe the fix in prose. Show relevant settings. Label untested proposals.
+- Use only evidenced benign HTTP examples with synthetic values. Never send requests or include credentials, exploit or bypass payloads. Otherwise describe a local check.
 
 ## Adaptations
 
-- **SQL** — `FINDING-SQL-001` onward. Include the primary subtype, query or mapper and operation. Show a Mermaid diagram only when the relationships are documented. Use plain labels and identify gaps. Summarize subtypes and known module and endpoint coverage.
-- **Secrets** — `SEC-PROD-001` and `SEC-TEST-001` onward. Summarize both groups and exclusions. Describe type, storage and exposure uncertainty. Show a safe redacted excerpt and replacement if available. Address rotation or revocation and removal verification without using the credential or assuming validity.
+- **SQL** — `FINDING-SQL-001` onward. Give subtype, operation, query or mapper. Diagram documented relationships only. Summarize subtypes, module and endpoint coverage and gaps.
+- **Secrets** — `SEC-PROD-001` and `SEC-TEST-001` onward. Give type, storage, exposure limits, redacted evidence and replacement where known. Address removal and rotation or revocation without assuming validity.
 - **Retest** — Use the [dedicated retest report template](retest-report-template.md) in place of this layout.

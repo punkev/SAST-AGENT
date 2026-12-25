@@ -22,7 +22,7 @@ Open the repository in a workspace where Copilot Chat can load its project instr
 
 1. The owner records scope, inventory and exclusions in `scan-progress.md`. The [workspace rules](.github/copilot-instructions.md) limit edits to report files and prohibit terminals and scripts. [Source exclusions](.sast-agent/config/ignore-paths.yml) apply to the application. Only the secrets review includes eligible test files.
 2. Specialists supply evidence and gaps. Agents without a delegation tool work in the owner session. Reports identify who actually participated. Absent results cannot establish a clean assessment.
-3. The [verifier](.github/agents/sast-verifier.agent.md) reviews supplied records using the [decision table](.github/skills/sast-report/review.md). The owner can apply the same table directly. The report counts Confirmed and Needs review separately. The checkpoint records exclusions by scope or revision, rejected claims and duplicate mappings with reasons.
+3. The [verifier](.github/agents/sast-verifier.agent.md) reviews supplied records using the [decision table](.github/skills/sast-report/review.md). The owner can apply the same table directly. The report separates Confirmed, Potential (manual verification required) and Insufficient Evidence. The checkpoint records exclusions, False Positive decisions and Duplicate mappings with reasons.
 4. The owner applies the reporting skill once, including for partial or empty results. Each run includes `coverage.md` and `scan-progress.md`. The [findings layout](.github/skills/sast-report/report-template.md) opens with priorities, severity by status, limitations and a linked index. The [retest layout](.github/skills/sast-report/retest-report-template.md) instead compares original severity with current verdicts.
 
 ## Retest previously reported issues
@@ -31,13 +31,21 @@ Open the repository in a workspace where Copilot Chat can load its project instr
 2. Include the updated project. Select `sast-retest` or run `/retest` for all listed issues. To narrow the selection, use `/retest Only: FINDING-002, FINDING-017`. Use the local key for repeated titles or IDs.
 3. Open `.sast-agent/output/reports/Retest Run N/retest-report.md`. The [report](.github/skills/sast-report/retest-report-template.md) includes a severity and verdict summary, then the evidence, decision and next action for each issue. The same directory holds `coverage.md` and `scan-progress.md`.
 
-The [decision rules](.github/instructions/retest-methodology.instructions.md) distinguish Fixed, Partially fixed, Not fixed and Inconclusive. Source review alone cannot confirm deployment or runtime behavior. A missing reference is listed separately and never expands your selection. A report can be saved even if verification is partial.
+The [decision rules](.github/instructions/retest-methodology.instructions.md) distinguish Fixed, Partially Fixed, Not Fixed, Regression Detected and Unable to Verify. Supply any intervening verified correction to establish a regression. Source review alone cannot confirm deployment or runtime behavior. A missing reference is listed separately and never expands your selection. A report can be saved even if verification is partial.
 
 ## Publication and independent review
 
 The checkpoint separates assessment status from publication. **Collecting** means that evidence is still arriving. **Pending** means the current results need publication or repair. **Saved** means the owner checked the required artifacts. Rebuilding the same report uses saved evidence. A different source revision requires a fresh assessment.
 
-For a separate consistency check, select [sast-report-owner](.github/agents/sast-report-owner.agent.md) and identify an existing run. Only this role can request the [read-only report reviewer](.github/agents/sast-report-reviewer.agent.md). The reviewer receives redacted report material. A consistency check cannot establish application behavior.
+For a separate consistency check, select [sast-report-owner](.github/agents/sast-report-owner.agent.md) and identify an existing run. This role may delegate only to the [read-only report reviewer](.github/agents/sast-report-reviewer.agent.md) when the host enforces that restriction. Otherwise use a separately supplied review or expect Review unavailable. A consistency check cannot establish application behavior.
+
+The [VS Code agent reference](https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference) documents that the named subagent restriction is Local-only. A [skill command](https://code.visualstudio.com/docs/agent-customization/agent-skills) loads instructions in the current session. Select the matching agent to use its tool configuration. Check the actual tools before relying on restrictions and keep target customizations outside the trusted workflow workspace.
+
+New SQL exports use schema version 2 with separate status counts and confidence. Saved legacy reports keep their original vocabulary during repair. Reassessment uses the new decisions and retains the historical labels.
+
+## Maintainer checks
+
+Use the [offline workflow tests](tests/README.md) to replay decisions, reporting, recovery and retesting. The [audit record](docs/efficiency-2-audit.md) documents responsibilities, measured results and open limitations.
 
 ## References
 

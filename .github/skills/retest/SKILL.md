@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Retest a reported issue list
 
-Follow [sast-retest](../../agents/sast-retest.agent.md) in this session under the [workspace rules](../../copilot-instructions.md). Use the supplied `reported-issues.md`, `findings.md` or `secrets-findings.md` with the updated target. A report-only retry needs just the named run.
+Follow [sast-retest](../../agents/sast-retest.agent.md) in this session under the [workspace rules](../../copilot-instructions.md). Use the supplied `reported-issues.md`, `findings.md` or `secrets-findings.md` with the updated target. Include any prior verification record relevant to a suspected regression. A report-only retry needs just the named run.
 
 - `/retest` uses every real issue in the handoff.
 - `/retest Only: RI-003, F-012, "Public build label"` selects specific local keys, original references or exact titles.

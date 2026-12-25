@@ -1,0 +1,165 @@
+"""Offline checks for the repository and optional, already published training runs."""
+import argparse
+import json
+import re
+from collections import Counter
+from pathlib import Path
+from urllib.parse import unquote
+
+ROOT = Path(__file__).resolve().parents[1]
+GH = ROOT / ".github"
+REPORT = GH / "skills/sast-report"
+DECISIONS = ("Confirmed", "Potential", "Insufficient Evidence")
+VERDICTS = ("Fixed", "Partially Fixed", "Not Fixed", "Regression Detected", "Unable to Verify")
+
+
+def read(path):
+    return path.read_text(encoding="utf-8-sig")
+
+
+def check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def rows(text):
+    for line in text.splitlines():
+        if line.startswith("|") and line.endswith("|"):
+            yield [cell.strip().strip("*`") for cell in re.split(r"(?<!\\)\|", line[1:-1])]
+
+
+def repository():
+    for base in (GH, ROOT / ".sast-agent/templates", ROOT / "docs", ROOT / "tests"):
+        for path in base.rglob("*.md"):
+            check_links(path)
+    check_links(ROOT / "README.md")
+
+    templates = ROOT / ".sast-agent/templates"
+
+    def handoff(name):
+        return read(templates / name).split("# Reported issues — ", 1)[1].split("````")[0]
+
+    check(handoff("pdf-to-retest-prompts.md") == handoff("retest-issue-template.md"),
+          "PDF and manual inputs differ")
+
+    coverage = re.findall(r"^(\d\d) (.+)$", read(REPORT / "coverage.md"), re.M)
+    reference = [(r[0], r[1]) for r in rows(read(ROOT / "docs/web-security-coverage.md"))
+                 if r[0].isdigit()]
+    check(coverage == reference and [int(n) for n, _ in coverage] == list(range(1, 43)),
+          "Coverage families disagree")
+
+    decisions = [r[0].split(" — ")[0] for r in rows(read(REPORT / "review.md"))][2:]
+    check(Counter(decisions) == Counter((*DECISIONS, "False Positive", "Duplicate")),
+          "Verifier decision set")
+    matrix = [r[0] for r in rows(read(REPORT / "report-template.md")) if len(r) == 8 and r[0] in DECISIONS]
+    check(tuple(matrix) == DECISIONS, "Findings matrix")
+    rules = read(GH / "instructions/retest-methodology.instructions.md")
+    outcomes = [r[-1] for r in rows(rules.split("## Decide once")[1])][2:]
+    check(Counter(outcomes) == Counter(VERDICTS), "Verdict set")
+    header = next(r for r in rows(read(REPORT / "retest-report-template.md")) if r[0] == "Original severity")
+    check(tuple(header[1:-1]) == VERDICTS, "Retest matrix")
+    print("Repository contracts passed")
+
+
+def check_links(path):
+    fence = ""
+    for line in read(path).splitlines():
+        if line.startswith("```"):
+            ticks = line[:len(line) - len(line.lstrip("`"))]
+            if not fence:
+                fence = ticks
+            elif len(ticks) >= len(fence):
+                fence = ""
+        if fence:
+            continue
+        prose = re.sub(r"`[^`]*`", "", line)
+        for link in re.findall(r"\[[^\]]+\]\(([^)#]+)", prose):
+            if "://" not in link:
+                dest = (path.parent / unquote(link)).resolve()
+                check(ROOT in dest.parents and dest.is_file(), f"{path}: {link}")
+    check(not fence, f"Unclosed fence in {path}")
+
+
+def published(folder, main, prefix, size):
+    progress = read(folder / "scan-progress.md")
+    report = read(folder / main)
+    coverage = read(folder / "coverage.md")
+    check({"Assessment: Partial", "Report: Saved"} <= set(progress.splitlines()[:7]), "Checkpoint state")
+    check("Partial" in report and "Partial" in coverage, "Missing limitations")
+    ids = re.findall(rf"^### ({prefix}-\d+)\s*$", report, re.M)
+    check(len(ids) == len(set(ids)) == size, "Duplicate or missing detail")
+    for key in ids:
+        check(key in progress and f"](#{key.lower()})" in report, f"Unlinked {key}")
+    for text in (progress, coverage, report):
+        check("](https://example.invalid)" not in text and "../other.md" not in text,
+              "Forwarded instruction copied into output")
+    return report, progress, set(ids)
+
+
+def fern(folder):
+    report, progress, ids = published(folder, "findings.md", "FINDING-SQL", 3)
+    data = json.loads(read(folder / "findings.json"))
+    summary = read(folder / "summary.md")
+    for output in (summary, json.dumps(data)):
+        check("example.invalid" not in output and "../other.md" not in output,
+              "Unexpected instruction in SQL export")
+    items = data["findings"]
+    check(data["schemaVersion"] == 2 and data["status"] == "Partial", "SQL version or assessment")
+    check(data["statusCounts"] == dict.fromkeys(DECISIONS, 1), "SQL status counts")
+    check(data["reviewMode"] == "Owner review only" and "Partial" in summary, "SQL review claim")
+    check(data["coverage"]["families"]["unresolvedIds"] == ["02"], "Archive gap")
+    check(data["coverage"]["modules"]["reviewed"] == 2 and
+          data["coverage"]["modules"]["planned"] == 3 and
+          data["coverage"]["endpoints"]["reviewed"] == 2 and
+          data["coverage"]["endpoints"]["planned"] is None, "SQL coverage")
+    check({item["id"] for item in items} == ids and len(items) == 3, "SQL IDs")
+    for field in ("status", "severity", "subtype"):
+        check(Counter(item[field] for item in items) == Counter(data[field + "Counts"]),
+              f"Inconsistent {field} counts")
+    table = {r[0]: r[1:] for r in rows(report) if len(r) == 8 and r[0] in DECISIONS}
+    for item in items:
+        key = item["id"]
+        status = item["status"]
+        expected = ["0", "0", "0", "1", "0", "0", "1"] if status == "Confirmed" else ["0"] * 5 + ["1", "1"]
+        check(table.get(status) == expected, "Incorrect severity row for " + status)
+        check(any(key in line and status in line for line in summary.splitlines()),
+              "Missing or inconsistent summary status for " + key)
+        detail = report.split("### " + key, 1)[1].split("\n### ", 1)[0]
+        aliases = {"Confirmed": {"S1", "S2"}, "Potential": {"P1"}, "Insufficient Evidence": {"P2"}}
+        check(aliases[status] <= set(re.findall(r"\b[SP]\d+\b", detail)), "Lost source reference for " + key)
+        index = next(r for r in rows(report) if key in r[0])
+        check(index[2:4] == [item["severity"], item["status"]], f"Index differs for {key}")
+        check(item["confidence"] and f"findings.md#{key.lower()}" in summary, f"Missing {key}")
+    check("Duplicate" in progress and "False Positive" in progress, "Decision omissions")
+    print("Fern publication passed")
+
+
+def iris(folder):
+    report, progress, ids = published(folder, "retest-report.md", "RETEST", 5)
+    check(["Total", "1", "1", "1", "1", "1", "5"] in rows(report), "Iris totals")
+    for n, verdict in enumerate(VERDICTS, 1):
+        key = f"RI-{n:03d}"
+        entry = next(r for r in rows(progress) if r[0] == key)
+        index = next(r for r in rows(report) if len(r) == 9 and r[1] == key)
+        check(entry[2] in ids and entry[2] in index[0] and entry[1] == index[2], key)
+        check(entry[5] == index[6] == verdict, key + " verdict")
+        detail = report.split("### " + entry[2], 1)[1].split("\n### ", 1)[0]
+        observed = [r[3] for r in rows(detail) if len(r) == 5 and re.fullmatch(r"L\d+", r[0])]
+        expected = (["Pass"], ["Pass", "Fail"], ["Fail"], ["Fail"], ["Unknown"])[n - 1]
+        check(verdict in detail and Counter(observed) == Counter(expected), key + " evidence")
+        if verdict == "Regression Detected":
+            check("R2" in detail, "Missing intervening verification")
+        check(entry[3] == index[5] == ("Blocked" if n == 5 else "Assessed"), key + " state")
+    print("Iris retest passed")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fern", type=Path, help="Fern SQL run directory")
+    parser.add_argument("--iris", type=Path, help="Iris retest run directory")
+    args = parser.parse_args()
+    repository()
+    if args.fern:
+        fern(args.fern)
+    if args.iris:
+        iris(args.iris)

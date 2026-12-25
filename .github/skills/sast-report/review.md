@@ -1,36 +1,35 @@
 # Evidence and review
 
-Follow the [workspace rules](../../copilot-instructions.md). Use editor tools only. Redact whole sensitive values before sharing or saving anything. Never copy raw conversations.
+Apply the [workspace rules](../../copilot-instructions.md). Share minimal redacted evidence, never raw conversations.
 
 ## Contributions
 
-Identify the run, report revision, target snapshot, assigned roots, components, families and contributor. State work completed, evidence and omissions even for zero findings. Silence leaves a gap.
+Identify run, report revision, target snapshot, contributor, assigned roots, components and families. Return work completed, evidence and omissions even for zero results. Silence leaves a gap.
 
-For each record retain its original ID, environment, root-relative location, observation, relevant control, minimal redacted evidence, possible impact, correction and verification status. Separate observations from assumptions. Cite any runtime or deployment claim.
+Identify each record by contributor, root, position and original ID. Preserve environment, source citations, observation, control, impact, correction and verification status. Separate claims from facts. Cite runtime or deployment claims. For an observation spanning modules, identify the supplied evidence for each connection and flag missing links.
 
 ## Decisions
 
-Only the owner writes `scan-progress.md`. Identify each input by contributor, root, source position and original ID. Preserve the mapping even for missing or repeated IDs.
+Separate out-of-scope or older records with reasons. Uncertain provenance alone cannot exclude a current claim. For retests use the [verdict rules](../../instructions/retest-methodology.instructions.md) instead.
 
-Separate records explicitly outside the selected scope or snapshot before triage. Record their references and reasons as exclusions. Historical evidence alone cannot decide a current claim. If a current claim depends on uncertain provenance, keep it for review. Retests compare the two snapshots under their [verdict rules](../../instructions/retest-methodology.instructions.md).
+For general assessments the owner or [verifier](../../agents/sast-verifier.agent.md) decides each in-scope record. Check contrary evidence before grouping. A pattern, named control, classification or contributor's rating cannot decide a claim alone.
 
-For general assessments the owner or [verifier](../../agents/sast-verifier.agent.md) assigns one decision per in-scope record. The owner assigns stable report IDs. Until then, reference the retained input unambiguously.
-
-| Decision | Required evidence | Treatment |
+| Decision | Basis | Treatment |
 |---|---|---|
-| Confirmed | Direct support for the stated observation | Publish only supported locations and impact. List location gaps. |
-| Needs review | The claim depends on missing, conflicting or unverified facts | Publish the specific question and missing evidence. |
-| Rejected | Direct counterevidence rules out the claim for this scope | Keep the reason and evidence in the checkpoint. |
-| Duplicate | Same cause, affected control, environment and shared correction | Point directly to the retained record. Preserve aliases and locations. |
+| Confirmed | Direct evidence establishes the stated defect in this context | Publish only supported locations and impact. List location gaps. |
+| Potential — requires manual verification | Concrete evidence supports a plausible claim, but a specific prerequisite remains unverified | Publish as Potential and name the decisive check. |
+| Insufficient Evidence | No reliable basis to evaluate the claim, or decisive evidence conflicts | Publish as unresolved. Specify what is missing or disputed. |
+| False Positive | Direct evidence rules out the claim for this scope | Keep counterevidence in the checkpoint. |
+| Duplicate | Same cause, affected control, environment and shared correction | Retain aliases and locations. Map directly to a published record. |
 
-A named control alone cannot dismiss a claim. Resolve conflicts before grouping. Keep independently corrected copies and production versus test contexts distinct. No duplicate chains, cycles or links to rejected items.
+Keep independently corrected copies and production versus test contexts distinct. No duplicate chains or cycles. The owner maps retained records to stable report IDs, including when original IDs collide.
 
-Received records equal exclusions plus the four decision counts. Before publication, resolve duplicate references to retained IDs. Published IDs equal Confirmed plus Needs review. Count each retained ID once across families.
+Received = exclusions + all five decision counts. Published = Confirmed + Potential + Insufficient Evidence. Count each retained ID once across families. Only Confirmed contributes to confirmed risk totals. Use **Potential** as the short status in tables and exports. Unresolved entries never imply an observed vulnerability or an evidenced zero.
 
-Rate severity from supported impact and prerequisites, otherwise Unrated. Preserve original retest labels. Keep a supplied score only with supported version, vector and rationale. Distinguish declared and resolved dependency versions. Require evidence for advisory applicability. Confidence is High for direct consistent support, Medium for bounded assumptions, Low for conflicting or incomplete support and Unknown without a basis.
+Rate severity by supported impact and prerequisites, otherwise Unrated. Preserve retest labels. Keep a supplied score only with a supported version, vector and rationale. Distinguish declared from resolved dependencies and require evidence of advisory applicability. Confidence is High for direct consistent support, Medium for bounded assumptions, Low for conflicting or incomplete support and Unknown without a basis.
 
 ## Draft review
 
-Record expected and actual contributors. Attribute secondhand claims without crediting quoted people as participants. The owner checks the entire draft against the saved evidence and coverage. For an optional [independent check](../../agents/sast-report-reviewer.agent.md), share only redacted report material. No broader permissions, unrestricted substitutes or recursive delegation.
+The owner checks the entire draft against saved evidence and coverage. Record expected and actual contributors. Attribute secondhand claims without crediting quoted people as participants. A [report reviewer](../../agents/sast-report-reviewer.agent.md) checks only redacted material.
 
-Record reviewer, run, revision, IDs or sections, Agree / Disagree / Insufficient evidence, reason and resolution. Changed evidence, scope or conclusions invalidate approval. Use **Independent report review** only for a separate response covering the entire current revision. Otherwise state **Partial review**, **Owner review only** or **Review unavailable** and why. Optional review cannot block publication or establish application behavior.
+Record reviewer, run, revision, IDs or sections, Agree / Disagree / Insufficient evidence, reason and resolution. Changed evidence, scope or conclusions invalidate approval. Use **Independent report review** only for a separate response covering this entire revision. Otherwise state **Partial review**, **Owner review only** or **Review unavailable** and why. Optional review cannot block publication or establish application behavior.

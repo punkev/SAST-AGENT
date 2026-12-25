@@ -6,7 +6,7 @@ tools: ['search/codebase', 'read', 'edit']
 
 # Full assessment
 
-Follow the [workspace rules](../copilot-instructions.md). Keep the target read-only. Use editor tools only and no terminal or delegated commands. Open one full run using [sast-report](../skills/sast-report/SKILL.md).
+Follow the [workspace rules](../copilot-instructions.md). Keep the target read-only. Use editor tools only and no terminal or delegated commands. After confirming the target and scope, open one full run using [sast-report](../skills/sast-report/SKILL.md).
 
 ## Scope and progress
 
@@ -19,9 +19,10 @@ Record each attached root, supported modules, requested scope and exclusions in 
 | Java and JVM modules | [Java](sast-java.agent.md) |
 | JavaScript and TypeScript modules | [JS](sast-js.agent.md) |
 | Production and test credentials | [Secrets](sast-secrets.agent.md), with each environment kept separate |
+| Supplied SQL material | [SQL](sast-sql.agent.md) evidence in the shared inventory. No separate exports. |
 | Evidence decisions | [Verifier](sast-verifier.agent.md) and the [review protocol](../skills/sast-report/review.md) |
 
-These roles describe responsibilities. This profile has no agent tool. Use the existing role instructions in the owner session or accept supplied contributions for the same scope and revision. Record actual participation. Never report a missing contribution as an independent check or a clean result. Keep SQL-only exports in the standalone SQL workflow.
+Work in this session. The profile cannot spawn agents. Apply each role once to its assigned scope or accept same-snapshot contributions. Record which happened. Combine shared component references once. Mark unsupported connections between reports as gaps. Route disputed records back to their contributors through the owner when available. Silence never establishes a clean result.
 
 ## Publish
 

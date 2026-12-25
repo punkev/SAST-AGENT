@@ -88,7 +88,7 @@ Use as many or as few rows as the evidence requires. Do not invent an HTTP path 
 | Trust boundary | Which component or identity supplies the data, which component relies on it and where responsibility changes. | Suggested |
 | State and timing | Relevant lifecycle, persistence, transaction, retry or ordering assumptions. | Suggested |
 | Configuration dependencies | Runtime settings, external policies or deployment assumptions needed to interpret the code. | Suggested |
-| Diagram | Use documented nodes only. The current SQL format requests a Mermaid flowchart. | Conditional |
+| Diagram | Use documented nodes only. Use a Mermaid flowchart for SQL only when the relationships are evidenced. | Conditional |
 | Missing control | Show the surrounding code or configuration that supports the conclusion. Explain the limits of any claim based on absence. | Conditional |
 
 ## 6. Classification, severity and confidence
@@ -97,7 +97,7 @@ Use as many or as few rows as the evidence requires. Do not invent an HTTP path 
 |---|---|---|
 | Severity | Critical, High, Medium, Low, Informational or Unrated. | Current |
 | Severity justification | Explain impact, exposure, prerequisites and any mitigating controls. | Current |
-| Review status | Confirmed or Needs review for general findings. A retest uses a separate verdict. | Current |
+| Review status | Confirmed, Potential (manual verification required) or Insufficient Evidence. The checkpoint also accounts for False Positive and Duplicate. | Current |
 | Confidence | High, Medium, Low or Unknown, with the evidence supporting that rating. | Current |
 | Classification | Supported CWE ID and name, OWASP category and relevant edition. | Conditional |
 | CVSS | Retain a supplied and supported score with its vector, version and rationale. Omit unsupported values. | Conditional |
@@ -177,7 +177,7 @@ These are optional project-management fields. Include them when a team or tracki
 |---|---|---|
 | Original issue | Original report, finding ID, title, severity, location and historical impact. | Conditional |
 | Current evidence | Updated location, changes observed, actual corrected code where available and comparison with the original. | Conditional |
-| Retest verdict | Fixed, Partially fixed, Not fixed or Inconclusive. Explain the evidence for that verdict. | Conditional |
+| Retest verdict | Fixed, Partially Fixed, Not Fixed, Regression Detected or Unable to Verify. Explain the evidence for that verdict. | Conditional |
 | Remaining work | Residual exposure, incomplete locations, missing evidence and next recommended action. | Conditional |
 | Retest limits | Method, coverage, places where the original evidence was unavailable and whether runtime validation occurred. | Conditional |
 | Review history | Contributor, reviewer, report revision, scope reviewed, decision and unresolved disagreements. | Record |
@@ -214,7 +214,7 @@ Keep shared context above the findings or in linked records so each issue stays 
 |---|---|
 | Report opening | Project, assessment type, target, source version when known, report revision, UTC generation time, scope, completion status and limitations. |
 | Executive summary | What was found, who might be affected, most consequential risks, remediation priorities and outstanding work. |
-| Totals | Critical, High, Medium, Low, Informational and Unrated. Separate Confirmed from Needs review. Retests show original severity and current verdict totals separately. |
+| Totals | Critical, High, Medium, Low, Informational and Unrated. Count Confirmed, Potential and Insufficient Evidence separately. Retests show original severity and current verdict totals separately. |
 | Issue index | Linked ID, name, severity, status or verdict, affected location and recommended action. |
 | Coverage | Reviewed, Partial, Needs external evidence, Not reviewed, Not applicable, in-scope, excluded and undetermined counts. Link to the run's `coverage.md` for all 42 IDs, including grouped exclusions on focused reports. |
 | Review history | Link to `scan-progress.md` for contributor responses, evidence decisions, aliases, review mode, report publication status and pending work. |
