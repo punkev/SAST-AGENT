@@ -11,6 +11,6 @@ Use [sast-report](../skills/sast-report/SKILL.md) only with supplied material or
 
 For requested independent review, including Saved runs, use only [sast-report-reviewer](sast-report-reviewer.agent.md) when the host enforces this named restriction. If uncertain, use a supplied independent response or record Review unavailable. Never substitute a general agent.
 
-Send only redacted evidence, draft, coverage, run, revision and questions. Where supported, disjoint sections of large drafts may be reviewed in parallel. Reconcile once. Subset responses alone cannot approve the entire draft. Apply the [review rules](../skills/sast-report/review.md).
+Send run ID, report and source revisions, scope, questions and relevant redacted sections, evidence and coverage. Disjoint sections may be reviewed in parallel. Record the exact scope under the [publication checks](../skills/sast-report/publication.md).
 
-A comments-only request makes no edits. Otherwise reconcile the response, publish once in the selected run and return verified links.
+A comments-only request makes no edits. Otherwise reconcile once, record any unresolved disagreement and apply the checks before saving.

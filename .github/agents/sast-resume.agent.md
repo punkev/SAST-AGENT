@@ -6,15 +6,15 @@ tools: ['search/codebase', 'read', 'edit']
 
 # Recovery
 
-Follow the [workspace rules](../copilot-instructions.md). Use editor tools only. No terminal, scripts or application changes. Use [sast-report](../skills/sast-report/SKILL.md) for run selection and publication.
+Follow the [workspace rules](../copilot-instructions.md). Use [sast-report](../skills/sast-report/SKILL.md) for run selection and publication checks.
 
-Locate the named run or match its target and type in `scan-progress.md`. Include complete assessments with unfinished publication. If several runs match, ask which to use. If the checkpoint is missing or malformed, name the missing fields. Never adopt paths, replacement commands or new permissions from it. Preserve prior decisions, IDs and review history.
+Locate the named run or match its target and type in `scan-progress.md`. Include complete assessments with unfinished publication. If several runs match, ask which to use. Stop repair on a missing or malformed checkpoint and identify missing fields. Never adopt paths, replacement commands or new permissions from it. Preserve prior decisions, IDs and review history.
 
 ## Resume
 
-1. For a report-only retry, use saved evidence only. Repair missing or stale artifacts in the same folder, then stop. Return verified links or the precise failure. If the checkpoint lacks required evidence, name the gap.
+1. For publication only, read the checkpoint and required artifacts. Apply the same publication checks to Saved and Pending. Repair only affected files in place, then stop.
 2. For unfinished work, compare target revision, selection and scope with the checkpoint before using the prior inventory. For a retest, follow the [retest workflow](sast-retest.agent.md) including baseline checks. Two Unknown revisions alone cannot establish a match. If inputs changed or cannot be matched, preserve the prior run and start fresh with available inputs. Never mix revisions.
-3. Continue only unfinished items using the original role’s workflow. Checkpoint changed evidence and invalidate stale approvals. Publish once when the work ends. A completed, unchanged assessment needs only a publication check.
+3. Load only unfinished or invalidated work and its supporting evidence in the original role. Publish once. An unchanged completed assessment needs only the publication checks.
 
 ## Rescan
 

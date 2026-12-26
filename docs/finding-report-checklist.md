@@ -46,7 +46,7 @@ Use this checklist to write or review one finding, starting with its name and en
 | Primary evidence | Smallest excerpt or observation sufficient to substantiate the claim. | Current |
 | Supporting evidence | Referenced file, related observation, redacted log, screenshot or test artifact when available. | Conditional |
 | Control assessment | What protection exists, how it applies and what remains insufficient or uncertain. | Current |
-| Alternative explanations | Plausible benign explanations, contrary evidence and why the reviewer accepted or rejected them. | Suggested |
+| Alternative explanations | Plausible benign explanations, contrary evidence and why the reviewer accepted or rejected them. | Record |
 | Detection reference | Existing rule ID, checklist item, tool version or reviewer note, if supplied. | Suggested |
 | Evidence timestamp and revision | When evidence was collected, which version it describes and whether it may be stale. | Suggested |
 | Missing evidence | Specific unavailable information, its effect on the conclusion and the question it would resolve. | Current |
@@ -97,6 +97,7 @@ Use as many or as few rows as the evidence requires. Do not invent an HTTP path 
 |---|---|---|
 | Severity | Critical, High, Medium, Low, Informational or Unrated. | Current |
 | Severity justification | Explain impact, exposure, prerequisites and any mitigating controls. | Current |
+| Verification record | Identify the contributor and reviewer, review mode, submitted and assessed severity, reason for any change and outstanding question. | Record |
 | Review status | Confirmed, Potential (manual verification required) or Insufficient Evidence. The checkpoint also accounts for False Positive and Duplicate. | Current |
 | Confidence | High, Medium, Low or Unknown, with the evidence supporting that rating. | Current |
 | Classification | Supported CWE ID and name, OWASP category and relevant edition. | Conditional |
@@ -217,7 +218,7 @@ Keep shared context above the findings or in linked records so each issue stays 
 | Totals | Critical, High, Medium, Low, Informational and Unrated. Count Confirmed, Potential and Insufficient Evidence separately. Retests show original severity and current verdict totals separately. |
 | Issue index | Linked ID, name, severity, status or verdict, affected location and recommended action. |
 | Coverage | Reviewed, Partial, Needs external evidence, Not reviewed, Not applicable, in-scope, excluded and undetermined counts. Link to the run's `coverage.md` for all 42 IDs, including grouped exclusions on focused reports. |
-| Review history | Link to `scan-progress.md` for contributor responses, evidence decisions, aliases, review mode, report publication status and pending work. |
+| Review history | Link to `scan-progress.md` for contributor responses, evidence decisions, aliases, review mode, [publication checks](../.github/skills/sast-report/publication.md) and pending work. |
 | SQL exports | `summary.md` and `findings.json` use the same IDs, scope, counts and conclusions as the main report. |
 | Optional administration | Report owner, intended audience, sensitivity marking, distribution, retention policy, glossary, references and change log. |
 

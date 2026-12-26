@@ -24,7 +24,7 @@ Use saved evidence. Omit empty blocks. State shared limits once. Escape table se
 
 {Separate unresolved entries. Potential requires manual verification. Add relevant breakdowns.}
 
-**Method and retest status** — {Evidence sources, independent checks, runtime limits and retest reference or No retest supplied.}
+**Method and retest status** — {Sources, verifier and IDs independently checked or Owner only, runtime limits and retest reference if supplied.}
 
 ### Coverage and review
 
@@ -65,9 +65,9 @@ Use saved evidence. Omit empty blocks. State shared limits once. Escape table se
 
 **Original references** — {Source IDs and aliases, linked evidence when available.}
 
-**Why this severity** — {Impact, exposure and prerequisites that justify the rating.}
+**Why this severity** — {Impact, prerequisites and basis for any rating change.}
 
-**Evidence and confidence** — {Family IDs, contributor, level, rationale and disputes.}
+**Evidence and confidence** — {Family IDs, contributor, verification mode, confidence, rationale and unresolved disputes.}
 
 #### Description
 

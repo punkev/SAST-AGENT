@@ -16,7 +16,7 @@ For assessments, apply the [intake and decision rules](../instructions/retest-me
 
 - Require an issue list or published findings and updated source. Ask for either missing input. Keep cited intervening verification. Continue where partial material permits.
 - Establish selection once. Record selected original IDs and local keys, unresolved requests, exclusions, count mismatches and the target revision if known.
-- Resume only when the baseline, selection, target snapshot and saved evidence still match. Otherwise preserve the old run and allocate a new Retest run through `sast-report`. Contributors return redacted records without writing.
+- Resume only when the baseline, selection, target snapshot and saved evidence still match. Otherwise preserve the old run and allocate a new Retest run through `sast-report`. Contributors return a [handoff](../skills/sast-report/handoff.md) and stop.
 
 ## 2. Keep one record per issue
 
@@ -26,10 +26,10 @@ In `RUN_DIR/scan-progress.md`, use the reporting header plus this table. Assign 
 |---|---|---|---|---|---|---|
 | {key} | {source ID} | RETEST-001 | Pending | {n / total} | — | {reference} |
 
-Mark each issue In review, then Assessed or Blocked. Compare each instance and required criterion. Reuse redacted evidence references within a snapshot. Save each independent decision, evidence, gaps and remaining work for publication.
+Mark each issue In review, then Assessed or Blocked. Compare each instance and required criterion. Reuse redacted evidence references within a snapshot. Record who assessed each issue, supporting and contrary evidence, gaps and remaining work. Credit independent verification only for a separate response on the same issue, evidence and revision from someone other than the author and owner.
 
 ## 3. Reconcile and publish
 
 Reconcile one verdict per selected issue with the checkpoint. Keep unresolved requests separate. If work ends early, retain Pending and In review states for recovery. Mark unfinished comparisons Unknown and apply the decision rules to evidence already collected. A wholly unassessed issue is Unable to Verify. Mark incomplete coverage Partial.
 
-Apply `sast-report` inline in this session with its [retest layout](../skills/sast-report/retest-report-template.md). Return the report, coverage and checkpoint links, verdict totals, unassessed items and next action. Never require another command or claim runtime or deployment verification from source alone.
+Publish inline with the [retest layout](../skills/sast-report/retest-report-template.md) and shared checks. Include verdict totals and unassessed items. Source alone cannot verify runtime or deployment.

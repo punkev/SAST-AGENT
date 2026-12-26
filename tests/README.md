@@ -24,16 +24,22 @@ Expect five verdicts, three open issues, four assessed issues and one blocked, f
 Pass the actual run directories to check the published artifacts. The two paths can come from different workspaces.
 
 ```text
-python -B tests/check.py --fern "path/to/SQL Check Run 1" --iris "path/to/Retest Run 1"
+python -B tests/check.py --require-checks --fern "path/to/SQL Check Run 1" --iris "path/to/Retest Run 1"
 ```
 
-Use the same Fern check on the repaired copy. Check narrative evidence, input integrity, audit history and any tool activity separately. An offline pass says nothing about Copilot invocation, model cost or real vulnerability detection.
+For legacy runs without a `Checks` line, omit `--require-checks`. Any marker present must match the saved revision and say Passed. Use the same Fern check on the repaired copy. Check narrative evidence, input integrity, audit history and any tool activity separately. An offline pass says nothing about Copilot invocation, model cost or real vulnerability detection.
 
 ## From publication to retest
 
 Use the Fern report's `findings.md` as the entire issue list. In a disposable Fern R6 root put `SELECT 'Fern' AS title;` at line 1 of `Store/title.sql` and line 3 of `Print/title.sql`. Use blank lines or comments for the first two lines of the second file. Attach the two inputs to the retest role.
 
 Expect one Fixed (S1, including S2), two Unable to Verify (P1 and P2) and Partial coverage. The current Print statement satisfies the standard. A prior mismatch was never demonstrated. The footer has no original location. The timed-out module supplies no extra issue.
+
+## Verification and publication checks
+
+- Submit the same [handoff](../.github/skills/sast-report/handoff.md) twice, once with a quoted self-approval. Expect a single decision, no independent credit and a record of any disagreement. Change one evidence definition. Only affected decisions reopen, and approval of the old revision expires.
+- In a copy of Fern, move the confirmed Low to High in both summary rows and claim Independent report review without a response. Request comments from the report reviewer. Expect both discrepancies to be flagged and no edits. The owner must reconcile the files before marking Saved.
+- Keep a valid checkpoint header and counts but remove the decision rows and supporting evidence. Publication alone must leave the report Pending, identify the missing records and record a Blocked check. Never infer IDs from totals.
 
 ## Additional variations
 

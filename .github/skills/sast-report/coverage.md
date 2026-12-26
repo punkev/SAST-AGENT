@@ -49,23 +49,23 @@ Use supplied evidence only. Write `RUN_DIR/coverage.md`, never this file. Start 
 
 ## Accounting
 
-Full web reviews cover all 42 families. Java and JS default to all 42 in their own modules unless narrowed. SQL-only covers 02 and secrets-only 33. Use the declared scope. Never infer it from findings. Flag unmapped items.
+Full web covers 01–42. Java and JS default to all 42 within their modules. SQL-only covers 02, secrets-only 33. Use declared scope, never infer it from findings.
 
 | ID | Family | Scope | Coverage state | Contributor and evidence | Issue IDs | Gap or reason |
 |---|---|---|---|---|---|---|
 
-List each in-scope ID once, in order. Link retained report IDs. Cite the inventory of reviewed and omitted components for this target and source snapshot. Neither a finding count nor excluded records establish coverage. A disputed claim alone does not determine coverage. Count a timed out or truncated module as unfinished unless other evidence covers it.
+List in-scope IDs once in order. Link retained issues. Cite reviewed and omitted components from this snapshot’s inventory. Counts, exclusions or disputed claims alone cannot prove coverage. Timeouts and truncation leave gaps unless covered elsewhere.
 
-Choose one state per in-scope family, in this order.
+Use the first matching state.
 
-1. **Not applicable** — Evidence establishes the feature is absent throughout the scope.
-2. **Not reviewed** — No assessment evidence for the planned components.
-3. **Partial** — Some required components or comparisons are missing. Identify them.
-4. **Needs external evidence** — All planned source work is evidenced but a required external fact is missing.
-5. **Reviewed** — All required work is evidenced. Record zero only when supported.
+1. **Not applicable** — Feature demonstrably absent throughout scope.
+2. **Not reviewed** — No assessment evidence.
+3. **Partial** — Some source work or comparisons are missing. Identify them.
+4. **Needs external evidence** — Source work complete, required external fact missing.
+5. **Reviewed** — All required work evidenced. Justify any zero.
 
-Use **Out** for exclusions and **Undetermined** for uncertain scope. Give a reason and no coverage state. Focused reports may group these IDs by scope and reason. Full reports retain 42 rows.
+**Out** (excluded) and **Undetermined** (uncertain scope) require reasons and no state. Only focused reports may group these by reason.
 
-Retests cover the original families of selected issues. Flag unmatched requests. Never carry forward previous coverage. If no issues match, mark known requested families **Not reviewed** and uncertain ones **Undetermined**. Mark all 42 **Out** only for a verified empty baseline with no gaps or unresolved requests.
+Retests use selected original families with fresh coverage. Flag unmatched requests. Without matches use **Not reviewed** for known requested families and **Undetermined** for uncertain ones. Only verified empty baselines without gaps or unresolved requests allow all 42 **Out**.
 
-Check that each ID from 01 through 42 occurs exactly once after expanding ranges. The five counts sum to known in-scope families. In scope plus excluded plus undetermined equals 42. List unresolved IDs. Mark the assessment Partial for any coverage gap, missing required contribution, unmapped issue, undetermined scope or state of Partial, Needs external evidence or Not reviewed.
+Expand ranges. Each ID 01–42 occurs once. Five state counts sum to in scope. In scope + excluded + undetermined = 42. List unresolved IDs. Any scope gap, missing required contribution, unmapped issue, uncertain scope or state 2–4 makes the assessment Partial.

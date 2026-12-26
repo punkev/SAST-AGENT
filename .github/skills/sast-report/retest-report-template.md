@@ -1,6 +1,6 @@
 # Retest report template
 
-Write `RUN_DIR/retest-report.md` from saved redacted results. Apply the [decision rules](../../instructions/retest-methodology.instructions.md) and [review protocol](review.md). Replace examples. Include every selected issue, even if blocked or unfinished. With zero matches keep summary, coverage, reason and limits. Omit index and details. Unmatched requests make the assessment Partial and receive no verdict.
+Write `RUN_DIR/retest-report.md` from saved redacted results. Apply the [decision rules](../../instructions/retest-methodology.instructions.md) and [publication checks](publication.md). Replace examples. Include every selected issue, even if blocked or unfinished. With zero matches keep summary, coverage, reason and limits. Omit index and details. Unmatched requests make the assessment Partial and receive no verdict.
 
 ## Opening
 

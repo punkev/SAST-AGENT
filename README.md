@@ -21,8 +21,8 @@ Open the repository in a workspace where Copilot Chat can load its project instr
 ## From input to report
 
 1. The owner records scope, inventory and exclusions in `scan-progress.md`. The [workspace rules](.github/copilot-instructions.md) limit edits to report files and prohibit terminals and scripts. [Source exclusions](.sast-agent/config/ignore-paths.yml) apply to the application. Only the secrets review includes eligible test files.
-2. Specialists supply evidence and gaps. Agents without a delegation tool work in the owner session. Reports identify who actually participated. Absent results cannot establish a clean assessment.
-3. The [verifier](.github/agents/sast-verifier.agent.md) reviews supplied records using the [decision table](.github/skills/sast-report/review.md). The owner can apply the same table directly. The report separates Confirmed, Potential (manual verification required) and Insufficient Evidence. The checkpoint records exclusions, False Positive decisions and Duplicate mappings with reasons.
+2. Specialists use a [shared handoff](.github/skills/sast-report/handoff.md) for evidence and gaps, including zero results. Send only changes after the first batch. The owner tracks one inventory per snapshot, counts replays once and revisits decisions affected by changes.
+3. The owner or [verifier](.github/agents/sast-verifier.agent.md) records [a decision](.github/skills/sast-report/review.md) per input, including contrary evidence, confidence and reasons for rating changes. Only a separate verifier's response counts as independent. The report separates Confirmed, Potential and Insufficient Evidence. Exclusions, false positives and duplicate mappings remain in the checkpoint.
 4. The owner applies the reporting skill once, including for partial or empty results. Each run includes `coverage.md` and `scan-progress.md`. The [findings layout](.github/skills/sast-report/report-template.md) opens with priorities, severity by status, limitations and a linked index. The [retest layout](.github/skills/sast-report/retest-report-template.md) instead compares original severity with current verdicts.
 
 ## Retest previously reported issues
@@ -35,7 +35,9 @@ The [decision rules](.github/instructions/retest-methodology.instructions.md) di
 
 ## Publication and independent review
 
-The checkpoint separates assessment status from publication. **Collecting** means that evidence is still arriving. **Pending** means the current results need publication or repair. **Saved** means the owner checked the required artifacts. Rebuilding the same report uses saved evidence. A different source revision requires a fresh assessment.
+The checkpoint separates assessment status from publication. **Collecting** means evidence is arriving. **Pending** means publication or repair is unfinished. Before marking **Saved**, the owner reopens the artifacts and checks [records, totals, evidence, files and review history](.github/skills/sast-report/publication.md). `Checks: r2 | Passed` records success for revision 2. A blocked check lists the discrepancy and next action. Documented coverage gaps can still yield a saved Partial report. Repair uses saved evidence. A different source revision requires a fresh assessment.
+
+For independent finding verification, give the redacted handoff to [sast-verifier](.github/agents/sast-verifier.agent.md) in a separate session and return its response to the owner for the same revision. Applying verifier instructions in the owner’s session counts as owner review.
 
 For a separate consistency check, select [sast-report-owner](.github/agents/sast-report-owner.agent.md) and identify an existing run. This role may delegate only to the [read-only report reviewer](.github/agents/sast-report-reviewer.agent.md) when the host enforces that restriction. Otherwise use a separately supplied review or expect Review unavailable. A consistency check cannot establish application behavior.
 

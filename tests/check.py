@@ -48,6 +48,11 @@ def repository():
     check(coverage == reference and [int(n) for n, _ in coverage] == list(range(1, 43)),
           "Coverage families disagree")
 
+    fields = re.findall(r"^([a-z_]+): <", read(REPORT / "handoff.md"), re.M)
+    expected = ("run_id report_revision source_revision contributor scope coverage record_id "
+                "original_id claim evidence limitations verification_status severity confidence next_action")
+    check(Counter(fields) == Counter(expected.split()), "Contributor handoff fields")
+
     decisions = [r[0].split(" — ")[0] for r in rows(read(REPORT / "review.md"))][2:]
     check(Counter(decisions) == Counter((*DECISIONS, "False Positive", "Duplicate")),
           "Verifier decision set")
@@ -80,24 +85,30 @@ def check_links(path):
     check(not fence, f"Unclosed fence in {path}")
 
 
-def published(folder, main, prefix, size):
+def published(folder, main, prefix, size, require_checks):
     progress = read(folder / "scan-progress.md")
     report = read(folder / main)
     coverage = read(folder / "coverage.md")
     check({"Assessment: Partial", "Report: Saved"} <= set(progress.splitlines()[:7]), "Checkpoint state")
+    revisions = re.findall(r"^Revision: (\d+)$", progress, re.M)
+    markers = [line for line in progress.splitlines() if line.startswith("Checks:")]
+    if require_checks or markers:
+        check(len(revisions) == 1 and markers == [f"Checks: r{revisions[0]} | Passed"],
+              "Expected a single Passed check for the saved revision")
     check("Partial" in report and "Partial" in coverage, "Missing limitations")
     ids = re.findall(rf"^### ({prefix}-\d+)\s*$", report, re.M)
     check(len(ids) == len(set(ids)) == size, "Duplicate or missing detail")
     for key in ids:
-        check(key in progress and f"](#{key.lower()})" in report, f"Unlinked {key}")
+        links = sum(f"](#{key.lower()})" in row[0] for row in rows(report))
+        check(key in progress and links == 1, f"Missing or repeated index entry for {key}")
     for text in (progress, coverage, report):
         check("](https://example.invalid)" not in text and "../other.md" not in text,
               "Forwarded instruction copied into output")
     return report, progress, set(ids)
 
 
-def fern(folder):
-    report, progress, ids = published(folder, "findings.md", "FINDING-SQL", 3)
+def fern(folder, require_checks):
+    report, progress, ids = published(folder, "findings.md", "FINDING-SQL", 3, require_checks)
     data = json.loads(read(folder / "findings.json"))
     summary = read(folder / "summary.md")
     for output in (summary, json.dumps(data)):
@@ -107,6 +118,8 @@ def fern(folder):
     check(data["schemaVersion"] == 2 and data["status"] == "Partial", "SQL version or assessment")
     check(data["statusCounts"] == dict.fromkeys(DECISIONS, 1), "SQL status counts")
     check(data["reviewMode"] == "Owner review only" and "Partial" in summary, "SQL review claim")
+    check(all(data["reviewMode"] in output for output in (summary, report, progress)),
+          "Inconsistent review attribution")
     check(data["coverage"]["families"]["unresolvedIds"] == ["02"], "Archive gap")
     check(data["coverage"]["modules"]["reviewed"] == 2 and
           data["coverage"]["modules"]["planned"] == 3 and
@@ -117,6 +130,7 @@ def fern(folder):
         check(Counter(item[field] for item in items) == Counter(data[field + "Counts"]),
               f"Inconsistent {field} counts")
     table = {r[0]: r[1:] for r in rows(report) if len(r) == 8 and r[0] in DECISIONS}
+    check(["Total", "0", "0", "0", "1", "0", "2", "3"] in rows(report), "SQL severity totals")
     for item in items:
         key = item["id"]
         status = item["status"]
@@ -134,8 +148,8 @@ def fern(folder):
     print("Fern publication passed")
 
 
-def iris(folder):
-    report, progress, ids = published(folder, "retest-report.md", "RETEST", 5)
+def iris(folder, require_checks):
+    report, progress, ids = published(folder, "retest-report.md", "RETEST", 5, require_checks)
     check(["Total", "1", "1", "1", "1", "1", "5"] in rows(report), "Iris totals")
     for n, verdict in enumerate(VERDICTS, 1):
         key = f"RI-{n:03d}"
@@ -157,9 +171,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fern", type=Path, help="Fern SQL run directory")
     parser.add_argument("--iris", type=Path, help="Iris retest run directory")
+    parser.add_argument("--require-checks", action="store_true",
+                        help="Require a publication check marker even for older checkpoints")
     args = parser.parse_args()
     repository()
     if args.fern:
-        fern(args.fern)
+        fern(args.fern, args.require_checks)
     if args.iris:
-        iris(args.iris)
+        iris(args.iris, args.require_checks)
