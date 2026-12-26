@@ -7,7 +7,7 @@ run_id: <owner's run>
 report_revision: <assigned revision>
 source_revision: <target snapshot>
 contributor: <actual author or role>
-scope: <root, modules, environment, families>
+scope: <profile, root, modules, environment, families>
 coverage: <planned, reviewed, skipped or failed, reasons and next item>
 
 record_id: <stable local key>

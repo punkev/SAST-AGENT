@@ -1,6 +1,6 @@
 # Coverage reference
 
-Use supplied evidence only. Write `RUN_DIR/coverage.md`, never this file. Start with run, revision, scope and contributors.
+Use supplied evidence only. Write `RUN_DIR/coverage.md`, never this file. Start with run, revision, profile, selection, exclusions and actual contributors.
 
 ```text
 01 Injection
@@ -49,12 +49,14 @@ Use supplied evidence only. Write `RUN_DIR/coverage.md`, never this file. Start 
 
 ## Accounting
 
-Full web covers 01–42. Java and JS default to all 42 within their modules. SQL-only covers 02, secrets-only 33. Use declared scope, never infer it from findings.
+Full web, Java and JS consider 01–42 within requested modules. SQL-only covers 02, secrets-only 33. Respect narrower selections. Role names never establish coverage.
+
+Justify applicability, work and gaps per planned module before aggregation. Unsupported modules leave gaps. Distinguish inline work from supplied specialist results, especially 02. For 38 disclose excluded lockfiles and distinguish declared versions from supplied resolution evidence.
 
 | ID | Family | Scope | Coverage state | Contributor and evidence | Issue IDs | Gap or reason |
 |---|---|---|---|---|---|---|
 
-List in-scope IDs once in order. Link retained issues. Cite reviewed and omitted components from this snapshot’s inventory. Counts, exclusions or disputed claims alone cannot prove coverage. Timeouts and truncation leave gaps unless covered elsewhere.
+List in-scope IDs once in order with links to retained issues. Counts, exclusions or disputes alone cannot prove coverage. Timeouts and truncation leave gaps unless covered elsewhere.
 
 Use the first matching state.
 
@@ -68,4 +70,4 @@ Use the first matching state.
 
 Retests use selected original families with fresh coverage. Flag unmatched requests. Without matches use **Not reviewed** for known requested families and **Undetermined** for uncertain ones. Only verified empty baselines without gaps or unresolved requests allow all 42 **Out**.
 
-Expand ranges. Each ID 01–42 occurs once. Five state counts sum to in scope. In scope + excluded + undetermined = 42. List unresolved IDs. Any scope gap, missing required contribution, unmapped issue, uncertain scope or state 2–4 makes the assessment Partial.
+Expand ranges in the family rollup only. Each ID 01–42 occurs once there. Five state counts sum to in scope. In scope + excluded + undetermined = 42. List unresolved IDs. Any scope gap, missing required contribution, unmapped issue, uncertain scope or state 2–4 makes the assessment Partial.

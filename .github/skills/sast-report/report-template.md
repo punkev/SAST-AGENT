@@ -13,7 +13,7 @@ Use saved evidence. Omit empty blocks. State shared limits once. Escape table se
 
 | Run | Status | Generated (UTC) | Scope and coverage | Limitations |
 |---|---|---|---|---|
-| {run name and report revision} | {Complete or Partial} | {ISO timestamp or Unknown} | {target, source revision if known, components reviewed vs planned} | {skipped, pending or unavailable evidence} |
+| {run name and report revision} | {Complete or Partial} | {ISO timestamp or Unknown} | {profile, target, revision, selection, baseline if relevant, reviewed vs planned} | {skipped, pending or unavailable evidence} |
 
 | Status | Critical | High | Medium | Low | Informational | Unrated | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -24,7 +24,7 @@ Use saved evidence. Omit empty blocks. State shared limits once. Escape table se
 
 {Separate unresolved entries. Potential requires manual verification. Add relevant breakdowns.}
 
-**Method and retest status** — {Sources, verifier and IDs independently checked or Owner only, runtime limits and retest reference if supplied.}
+**Method and retest status** — {Actual roles and contributions, verifier and independent IDs or Owner only, runtime limits and retest reference if supplied.}
 
 ### Coverage and review
 

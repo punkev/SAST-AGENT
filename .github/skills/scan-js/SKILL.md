@@ -7,4 +7,4 @@ disable-model-invocation: true
 
 # JavaScript and TypeScript review
 
-Follow [sast-js](../../agents/sast-js.agent.md) in this session under the [workspace rules](../../copilot-instructions.md). Keep configuration and code results together in the JS report. Use editor tools only. The run owner handles [publication](../sast-report/SKILL.md) once.
+Default to standard. For explicit [profiles](../scan/profiles.md) resolve scope first. For scans follow [sast-js](../../agents/sast-js.agent.md) under [workspace rules](../../copilot-instructions.md) with one [publication](../sast-report/SKILL.md).

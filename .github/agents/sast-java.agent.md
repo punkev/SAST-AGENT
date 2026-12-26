@@ -6,7 +6,7 @@ tools: ['search/codebase', 'read', 'edit']
 
 # Java and Spring review
 
-Follow the [workspace rules](../copilot-instructions.md) and [source exclusions](../../.sast-agent/config/ignore-paths.yml). Treat the examples as review context only. Distinguish documented configuration from the effective deployment profile. Contributors return a [handoff](../skills/sast-report/handoff.md). As owner, use [sast-report](../skills/sast-report/SKILL.md) for one Java run covering code, configuration and documented dependency evidence.
+Follow the [workspace rules](../copilot-instructions.md) and [source exclusions](../../.sast-agent/config/ignore-paths.yml). Consult only the relevant [web reference](../instructions/owasp-checklist.instructions.md) section when needed. Distinguish documented configuration from the effective deployment profile. Contributors return a [handoff](../skills/sast-report/handoff.md). As owner, use [sast-report](../skills/sast-report/SKILL.md) for one Java run covering code, configuration and documented dependency evidence.
 
 ## Pass 1: Surface & Dangerous Sink Indexing
 

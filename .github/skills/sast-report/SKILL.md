@@ -5,7 +5,7 @@ description: Publish or refresh a Markdown report when assessment results are re
 
 # Publish an assessment
 
-Use [workspace rules](../../copilot-instructions.md). Contributors return a [handoff](handoff.md) and stop. A standalone request needs results, a checkpoint or a scoped zero. Resolve ambiguous inputs first.
+Use [workspace rules](../../copilot-instructions.md). Contributors return a [handoff](handoff.md) and stop. Standalone requests use report-only with results, a checkpoint or a scoped zero. Never open application files. Resolve ambiguous inputs first.
 
 ## Select the run
 
@@ -34,14 +34,14 @@ Artifacts: {expected filenames}
 Remaining: {open work or none}
 ```
 
-Use Collecting during intake. Changes to scope, evidence, decisions or coverage reopen affected records, increment revision once per update and invalidate approvals.
+Keep `Profile: {assessment profile or Unknown}`, selection, limits, baseline and operation below the header. Use Collecting during intake. Within one selection, changes to evidence, decisions or coverage reopen affected records, increment revision once per update and invalidate approvals. A different selection needs a new run.
 
 - **Saved** — Recheck all artifacts under step 4 even for matching revisions. Return intact links unless review was requested.
 - **Pending** — Set before publication or repair. Clear stale checks. Repair only affected files, preserving legacy labels and schemas. Keep historical labels on reassessment. Never infer decisions from totals.
 
 ## Publish once
 
-1. Set Complete or Partial using [coverage](coverage.md) for `coverage.md`. Load only the matching layout and rules.
+1. Confirm the scope and profile. Set Complete or Partial using [coverage](coverage.md) for `coverage.md`. Load only the matching layout and rules.
 2. For retests use the [retest layout](retest-report-template.md). Otherwise record [decisions](review.md) before filling the [findings layout](report-template.md). Combine code and redacted secrets for full runs.
 3. Derive the index and summary from details. Only standalone SQL needs [SQL exports](sql-exports.md).
 4. Apply all five [publication checks](publication.md) before Saved. Return verified links, status, counts, review mode, gaps and first action. If writes fail, return redacted results inline and identify missing or stale outputs.

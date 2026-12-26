@@ -12,7 +12,7 @@ Keep production code, configuration and tooling separate from test suites and fi
 
 ## Evidence handling
 
-- Use the [existing reference](../instructions/secret-detection.instructions.md) as examples only. A label, length, encoding or placeholder alone cannot establish a credential's purpose or validity.
+- Consult only the relevant [reference](../instructions/secret-detection.instructions.md) section when needed. A label, length, encoding or placeholder alone cannot establish a credential's purpose or validity.
 - Never reconstruct, decode, use or submit a suspected credential. Replace the entire value with `[REDACTED]` before any message, excerpt or checkpoint. Omit an excerpt if context itself would disclose the value.
 - Use a safe record ID to correlate observations. Never use a value, fragment or encoded form as the ID. Record type, environment, location, evidence, uncertainty and the recommended replacement or rotation. Distinguish remediation guidance from evidence of completed revocation.
 

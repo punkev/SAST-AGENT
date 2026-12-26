@@ -7,4 +7,4 @@ disable-model-invocation: true
 
 # Secrets review
 
-Follow [sast-secrets](../../agents/sast-secrets.agent.md) in this session under the [workspace rules](../../copilot-instructions.md). Keep production and test results separate. Fully redact sensitive values before any output. Use editor tools only. The run owner handles [publication](../sast-report/SKILL.md) once.
+Default to standard. For explicit [profiles](../scan/profiles.md) resolve scope first. For scans follow [sast-secrets](../../agents/sast-secrets.agent.md) under [workspace rules](../../copilot-instructions.md) with one [publication](../sast-report/SKILL.md).

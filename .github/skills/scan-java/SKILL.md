@@ -7,4 +7,4 @@ disable-model-invocation: true
 
 # Java review
 
-Follow [sast-java](../../agents/sast-java.agent.md) in this session under the [workspace rules](../../copilot-instructions.md). Keep configuration and code results together in the Java report. Use editor tools only. The run owner handles [publication](../sast-report/SKILL.md) once.
+Default to standard. For explicit [profiles](../scan/profiles.md) resolve scope first. For scans follow [sast-java](../../agents/sast-java.agent.md) under [workspace rules](../../copilot-instructions.md) with one [publication](../sast-report/SKILL.md).

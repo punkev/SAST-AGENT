@@ -7,4 +7,4 @@ disable-model-invocation: true
 
 # Full assessment
 
-Follow [sast-orchestrator](../../agents/sast-orchestrator.agent.md) in this session under the [workspace rules](../../copilot-instructions.md). Use one combined report for the attached roots. Include missing contributions in coverage. Use editor tools only. The run owner handles [publication](../sast-report/SKILL.md) once.
+Default to standard. For explicit [profiles](profiles.md) resolve scope first. For scans follow [sast-orchestrator](../../agents/sast-orchestrator.agent.md) under [workspace rules](../../copilot-instructions.md) with one [publication](../sast-report/SKILL.md).

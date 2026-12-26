@@ -1,5 +1,6 @@
 """Offline checks for the repository and optional, already published training runs."""
 import argparse
+import ast
 import json
 import re
 from collections import Counter
@@ -28,11 +29,79 @@ def rows(text):
             yield [cell.strip().strip("*`") for cell in re.split(r"(?<!\\)\|", line[1:-1])]
 
 
-def repository():
+def frontmatter(path):
+    # This project uses flat headers with one field per line, never nested YAML.
+    lines = read(path).splitlines()
+    check(lines[0] == "---" and "---" in lines[1:], f"{path}: missing header")
+    fields = {}
+    for line in lines[1:lines.index("---", 1)]:
+        key, sep, value = line.partition(": ")
+        check(sep and key not in fields and value.strip(), f"{path}: invalid header field {key}")
+        fields[key] = value
+    check(fields.get("description"), f"{path}: missing description")
+    return fields
+
+
+def permissions(manifest):
+    tools = ["search/codebase", "read", "edit"]
+    owners = {"scan": "orchestrator", "scan-java": "java", "scan-js": "js", "scan-sql": "sql",
+              "scan-secrets": "secrets", "retest": "retest", "resume-scan": "resume", "rescan": "resume"}
+    expected = dict.fromkeys(owners.values(), tools)
+    expected.update({"verifier": ["read", "edit"], "report-reviewer": ["read"],
+                     "report-owner": ["read", "edit", "agent"]})
+    agents = {role: GH / "agents" / f"sast-{role}.agent.md" for role in expected}
+    check(set((GH / "agents").glob("*.agent.md")) == set(agents.values()), "Unexpected or missing agent")
+    for role, path in agents.items():
+        meta = frontmatter(path)
+        delegate = role == "report-owner"
+        fields = {"name", "description", "tools"}
+        if delegate:
+            fields.add("agents")
+        check(meta.keys() == fields, f"{role}: unexpected or missing agent fields")
+        check(meta["name"] == "sast-" + role and ast.literal_eval(meta["tools"]) == expected[role],
+              f"{role}: name or permissions changed")
+        if delegate:
+            check(ast.literal_eval(meta["agents"]) == ["sast-report-reviewer"], "Reviewer restriction")
+
+    skills = {p.parent.name: p for p in (GH / "skills").glob("*/SKILL.md")}
+    check(skills.keys() == set(owners) | {"sast-report"}, "Unexpected or missing skill")
+    for name, path in skills.items():
+        meta = frontmatter(path)
+        check(meta.pop("name", None) == name, f"{path}: invocation name")
+        meta.pop("description")
+        flags = {"user-invocable": "true", "disable-model-invocation": "true"}
+        check(meta == (flags if name in owners else {}), f"{name}: invocation policy")
+        if name in owners:
+            check(agents[owners[name]].name in read(path), f"{name}: owner mismatch")
+        if name.startswith("scan"):
+            check("profiles.md" in read(path), f"{name}: missing profile selection")
+    profiles = list(rows(read(GH / "skills/scan/profiles.md")))[2:]
+    check(Counter(r[0] for r in profiles) ==
+          Counter("quick standard comprehensive changes-only report-only retest".split()), "Profile names")
+
+    if manifest:
+        package = json.loads(read(manifest))
+        check(package["name"] == "copilot-chat" and package["publisher"].lower() == "github",
+              "Expected the GitHub Copilot Chat extension manifest")
+        declarations = package.get("contributes", {}).get("languageModelToolSets", [])
+        sets = {s["name"]: s.get("tools", []) for s in declarations}
+        for group, member in (("read", "readFile"), ("edit", "editFiles"), ("search", "codebase")):
+            check(member in sets.get(group, []), f"Missing declaration for {group}/{member}")
+        print("Copilot Chat", package["version"], "tool declarations passed (runtime unverified)")
+
+
+def repository(manifest=None):
+    permissions(manifest)
     for base in (GH, ROOT / ".sast-agent/templates", ROOT / "docs", ROOT / "tests"):
         for path in base.rglob("*.md"):
             check_links(path)
     check_links(ROOT / "README.md")
+
+    for role, guide in (("java", "owasp-checklist"), ("js", "owasp-checklist"),
+                        ("sql", "sql-injection-checklist"), ("secrets", "secret-detection")):
+        index = GH / "instructions" / f"{guide}.instructions.md"
+        check(index.name in read(GH / "agents" / f"sast-{role}.agent.md"), f"{role}: guide link")
+        check("](references/" in read(index), f"{guide}: missing section index")
 
     templates = ROOT / ".sast-agent/templates"
 
@@ -173,8 +242,9 @@ if __name__ == "__main__":
     parser.add_argument("--iris", type=Path, help="Iris retest run directory")
     parser.add_argument("--require-checks", action="store_true",
                         help="Require a publication check marker even for older checkpoints")
+    parser.add_argument("--copilot-manifest", type=Path, help="Optional installed Copilot Chat package.json")
     args = parser.parse_args()
-    repository()
+    repository(args.copilot_manifest)
     if args.fern:
         fern(args.fern, args.require_checks)
     if args.iris:

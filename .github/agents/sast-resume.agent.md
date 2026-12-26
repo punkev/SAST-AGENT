@@ -13,9 +13,9 @@ Locate the named run or match its target and type in `scan-progress.md`. Include
 ## Resume
 
 1. For publication only, read the checkpoint and required artifacts. Apply the same publication checks to Saved and Pending. Repair only affected files in place, then stop.
-2. For unfinished work, compare target revision, selection and scope with the checkpoint before using the prior inventory. For a retest, follow the [retest workflow](sast-retest.agent.md) including baseline checks. Two Unknown revisions alone cannot establish a match. If inputs changed or cannot be matched, preserve the prior run and start fresh with available inputs. Never mix revisions.
+2. For unfinished work, apply the [reuse rules](../skills/resume-scan/progress.md) before loading saved work. For a retest, follow the [retest workflow](sast-retest.agent.md) including baseline checks. For legacy runs reconstruct the scope only when unambiguous. On mismatch preserve the prior run and start fresh with available inputs. Stop this resume path.
 3. Load only unfinished or invalidated work and its supporting evidence in the original role. Publish once. An unchanged completed assessment needs only the publication checks.
 
 ## Rescan
 
-Use the original owner’s workflow in a new run of the same type. Reuse scope and inventory as a starting point only. Reconcile changes against the supplied target. Reset decisions, progress and review status. Link from the new report to the prior one and return both links.
+Resolve the [profile](../skills/scan/profiles.md) and its prerequisites. Use the original owner’s workflow for a fresh scan of that type. Reuse scope and inventory as a starting point only. Reconcile changes against the supplied target. Reset decisions, progress and review status. Link from the new report to the prior one and return both links.

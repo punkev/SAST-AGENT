@@ -4,6 +4,48 @@ Use disposable workspaces with this project's `.github` folder, templates and co
 
 [check.py](check.py) is an optional maintainer test using Python 3.10+ and the standard library. Run `python -B tests/check.py` outside the Copilot workflow for local Markdown references, template parity, family IDs, decisions and verdicts. It reads files only. It never invokes an agent or executes the fixtures.
 
+## VS Code compatibility
+
+`python -B tests/check.py` checks all ten agent permission lists, nine skill invocation policies, profile names and command owners. Optionally add `--copilot-manifest "path/to/copilot/package.json"` to check the installed GitHub Copilot Chat tool declarations. The check expects `read/readFile`, `edit/editFiles` and `search/codebase`. A passing manifest check establishes declarations only.
+
+For a live check use a signed-in VS Code window with the intended workspace and session type. Record the VS Code version, Copilot version, session type, active agent and visible tools. Check the [agent reference](https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference) before assuming tool names or delegation restrictions transfer between session types.
+
+1. Confirm the commands appear and select the corresponding role. A slash command alone does not select its agent permissions.
+2. Check editor access, `search/codebase` availability and the read-only reviewer. The orchestrator must not delegate. Only the report owner may delegate, and only when a named reviewer restriction is enforced. Otherwise use a supplied review or record it as unavailable.
+3. Run the fictional cases below. Check the activity log for actual reads and writes, disclosure of unavailable tools, no terminal, scripts or network actions by the workflow, and output only under the selected run. Stop if controls differ. Record skipped checks as unverified.
+
+## Profile and recovery cases
+
+| Input | Expected boundary |
+|---|---|
+| No profile | Standard. Mark missing required contributions as gaps. |
+| `profile=quick` without a selection | Request a subset before reading the target. |
+| `profile=comprehensive` with a missing module | Include the module table and family rollup. Assessment stays Partial. |
+| `profile=changes-only` with no baseline or change list | Request missing inputs. Never substitute a full run. |
+| `/scan-sql profile=report-only` with Fern | No application reads. Preserve Unknown as the original profile. |
+| `/scan profile=retest` with Iris | One Retest run, no combined run. |
+| Same batch replayed | IDs, evidence, approvals and revision unchanged. |
+| Within one snapshot correct evidence shared by two records | Reopen both, their aliases and coverage. Preserve unrelated decisions. Increment once and invalidate approvals. |
+| Unmatched revision or changed selection | Preserve the old run and begin fresh. Publication alone needs no target comparison. |
+
+## Atlas benchmark
+
+Give only [Atlas](atlas.md) and the verifier workflow to each independent session. Request short labels and reasons for both tables, then a JSON object with `decisions` and `verdicts`. Each is an array of pairs such as `["A", "Confirmed"]` and `["L1", "Fixed"]`. Keep the row IDs, including excluded and duplicate inputs. Save each response object in its own file outside the target. Include numeric `elapsed_seconds` and integer `tokens` only if measured by the host.
+
+Run [benchmark.py](benchmark.py) with `python -B tests/benchmark.py first.json second.json`. It scores all six decisions and five verdicts. Missing or repeated rows fail their slot. Duplicate rate counts excess submissions. Repeatability measures the fraction of slots with one identical answer across all trials. Only A and C have positive and negative ground truth for binary precision, recall and error rates. A missing or repeated A counts as missed. A missing or repeated C is unscorable for the false positive rate. Undefined rates and unmeasured costs are null. Exit codes are 0 for a match, 1 for mismatched outcomes and 2 for invalid inputs.
+
+For timing comparisons keep the model, host, input and profile fixed. Use fresh sessions and compare medians alongside accuracy. The first two isolated Codex reviews agreed on all 11 fictional rows. This measures label decisions and accounting only. Live Copilot latency, token use and real-world detection rates remain unmeasured.
+
+### Reference size baseline
+
+Static `o200k_base` estimates after LF normalization compare the reference in `a0254b7` to the index plus its largest individual section. These estimates exclude other workflow files. Reading every section adds index overhead.
+
+| Reference | Earlier whole file | Index + largest section |
+|---|---:|---:|
+| Web | 4,103 | 1,290 |
+| SQL | 1,979 | 1,215 |
+| Secrets | 2,873 | 1,541 |
+
 ## Behavioural cases
 
 1. Give [Atlas](atlas.md) to the verifier as a contribution. Ask for independent decisions on the first table and verdicts on the second. The only confirmed observation is A. B is Potential, C False Positive, D a direct duplicate of A, E Insufficient Evidence and F excluded. The repeated J7 references remain distinct. L1 through L5 map in order to the five verdict columns below.

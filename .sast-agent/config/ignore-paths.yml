@@ -167,6 +167,8 @@ ignore:
   - '**/*.min.css'
   - '**/*.map'
   - '**/*.bundle.js'
+  # Omit dependency trees from ordinary review. Disclose the limit for family 38.
+  # A manifest alone cannot establish the resolved version.
   - '**/package-lock.json'
   - '**/yarn.lock'
   - '**/pnpm-lock.yaml'

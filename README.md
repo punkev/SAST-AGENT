@@ -18,12 +18,29 @@ Open the repository in a workspace where Copilot Chat can load its project instr
 | [/rescan](.github/skills/rescan/SKILL.md) | [sast-resume](.github/agents/sast-resume.agent.md) | Repeat an assessment from its prior scope | New run of the same type |
 | [/sast-report](.github/skills/sast-report/SKILL.md) | Current owner | Format existing evidence or repair a report | Existing run or a new run of the supplied type |
 
+## Choose a profile
+
+The five scan commands accept `profile=<name>`. The default is `standard`. Profiles narrow the assignment or select another workflow. They grant no tools. See the [profile rules](.github/skills/scan/profiles.md).
+
+| Request | Result |
+|---|---|
+| `/scan` | Standard assessment of the requested supported modules, with coverage gaps disclosed |
+| `/scan-java profile=quick Only: catalog` | Focused report for the named module |
+| `/scan profile=comprehensive` | Family summary and module-by-family evidence table |
+| `/scan-js profile=changes-only` with a baseline, target revision and change list | Separate report limited to the supplied changes |
+| `/sast-report` or `/scan profile=report-only` | Publish supplied evidence without application reads |
+| `/retest` or `/scan profile=retest` | Reassess selected original issues against the updated source |
+
+`/resume-scan` uses the [saved work register](.github/skills/resume-scan/progress.md) for a matching snapshot and selection. A repeat batch counts once. Correcting evidence reopens dependent decisions and invalidates stale approval. `/rescan` creates a fresh run. An unknown or changed snapshot cannot inherit completed work.
+
 ## From input to report
 
 1. The owner records scope, inventory and exclusions in `scan-progress.md`. The [workspace rules](.github/copilot-instructions.md) limit edits to report files and prohibit terminals and scripts. [Source exclusions](.sast-agent/config/ignore-paths.yml) apply to the application. Only the secrets review includes eligible test files.
 2. Specialists use a [shared handoff](.github/skills/sast-report/handoff.md) for evidence and gaps, including zero results. Send only changes after the first batch. The owner tracks one inventory per snapshot, counts replays once and revisits decisions affected by changes.
 3. The owner or [verifier](.github/agents/sast-verifier.agent.md) records [a decision](.github/skills/sast-report/review.md) per input, including contrary evidence, confidence and reasons for rating changes. Only a separate verifier's response counts as independent. The report separates Confirmed, Potential and Insufficient Evidence. Exclusions, false positives and duplicate mappings remain in the checkpoint.
 4. The owner applies the reporting skill once, including for partial or empty results. Each run includes `coverage.md` and `scan-progress.md`. The [findings layout](.github/skills/sast-report/report-template.md) opens with priorities, severity by status, limitations and a linked index. The [retest layout](.github/skills/sast-report/retest-report-template.md) instead compares original severity with current verdicts.
+
+The orchestrator applies relevant roles in its own session. It has no delegation tool. A combined report separates language-level SQL observations from supplied specialist results. Use `/scan-sql` for the dedicated assessment and exports. Coverage accounts for all 42 families, including exclusions and unknown applicability. The exclusions skip several dependency lockfiles. A manifest alone cannot confirm a resolved version.
 
 ## Retest previously reported issues
 
@@ -47,7 +64,7 @@ New SQL exports use schema version 2 with separate status counts and confidence.
 
 ## Maintainer checks
 
-Use the [offline workflow tests](tests/README.md) to replay decisions, reporting, recovery and retesting. The [audit record](docs/efficiency-2-audit.md) documents responsibilities, measured results and open limitations.
+Use the [offline workflow tests](tests/README.md) to check permissions, benchmark decisions and replay reporting, recovery and retesting. The [audit record](docs/efficiency-2-audit.md) documents responsibilities, measured results and open limitations.
 
 ## References
 

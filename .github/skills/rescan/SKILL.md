@@ -7,4 +7,4 @@ disable-model-invocation: true
 
 # Fresh rescan
 
-Follow [sast-resume](../../agents/sast-resume.agent.md) in this session under the [workspace rules](../../copilot-instructions.md). Use Rescan mode. Preserve the earlier run and return links to both reports. Use editor tools only. The run owner handles [publication](../sast-report/SKILL.md) once.
+Follow [sast-resume](../../agents/sast-resume.agent.md) in this session under the [workspace rules](../../copilot-instructions.md). Use Rescan mode with the inherited or requested [profile](../scan/profiles.md). Preserve the earlier run and return links to both reports. Use editor tools only. The run owner handles [publication](../sast-report/SKILL.md) once.

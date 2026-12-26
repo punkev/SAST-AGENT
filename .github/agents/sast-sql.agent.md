@@ -6,7 +6,7 @@ tools: ['search/codebase', 'read', 'edit']
 
 # SQL review
 
-Follow the [workspace rules](../copilot-instructions.md) and [source exclusions](../../.sast-agent/config/ignore-paths.yml). Treat the examples as review context only. Report unknown module and endpoint counts explicitly. Contributors return a [handoff](../skills/sast-report/handoff.md). As owner, use [sast-report](../skills/sast-report/SKILL.md) for one SQL run across the attached modules.
+Follow the [workspace rules](../copilot-instructions.md) and [source exclusions](../../.sast-agent/config/ignore-paths.yml). Consult only the relevant [SQL reference](../instructions/sql-injection-checklist.instructions.md) section when needed. Report unknown module and endpoint counts explicitly. Contributors return a [handoff](../skills/sast-report/handoff.md). As owner, use [sast-report](../skills/sast-report/SKILL.md) for one SQL run across the attached modules.
 
 ## Phase 1: Multi-Folder Discovery & Entry Point Inventory
 
