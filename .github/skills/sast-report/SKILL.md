@@ -41,7 +41,7 @@ Keep `Profile: {assessment profile or Unknown}`, selection, limits, baseline and
 
 ## Publish once
 
-1. Confirm the scope and profile. Set Complete or Partial using [coverage](coverage.md) for `coverage.md`. Load only the matching layout and rules.
+1. Confirm scope and profile. Map supplied evidence to the [reporting catalog](catalog.md) and keep the primary family, related families and applicable category tags in the checkpoint. Set Complete or Partial using [coverage](coverage.md) for `coverage.md`. Load only the matching layout and rules.
 2. For retests use the [retest layout](retest-report-template.md). Otherwise record [decisions](review.md) before filling the [findings layout](report-template.md). Combine code and redacted secrets for full runs.
 3. Derive the index and summary from details. Only standalone SQL needs [SQL exports](sql-exports.md).
 4. Apply all five [publication checks](publication.md) before Saved. Return verified links, status, counts, review mode, gaps and first action. If writes fail, return redacted results inline and identify missing or stale outputs.

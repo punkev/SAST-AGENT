@@ -9,7 +9,7 @@ Record the source report, assessment date and baseline revision separately from 
 | Baseline | Read once per original issue |
 |---|---|
 | [Reported issues](../../.sast-agent/templates/retest-issue-template.md) or legacy `## Issue 1` | Use the issue sections. Map the original reference, status, prior verification, name, description, severity, component, locations, evidence and required outcome. Older files may omit the history. Compare actual sections with Extracted, Selection, Source total and Unresolved. |
-| [Published findings](../skills/sast-report/report-template.md) | Use ID-only detail headings such as `### FINDING-001`, `### FINDING-SQL-001`, `### SEC-PROD-001` and `### SEC-TEST-001`. Preserve the ID, group, severity, status, title, citations, locations and expected correction. Reconcile against the index and totals. Count index entries with missing details once as incomplete. |
+| [Published findings](../skills/sast-report/report-template.md) | Use ID-only detail headings such as `### FINDING-001`, `### FINDING-SQL-001`, `### SEC-PROD-001` and `### SEC-TEST-001`. Preserve the ID, group, severity, status, title, citations, locations, expected correction and any family IDs and category tags. Tags alone cannot establish a family, add issues or change a verdict. Reconcile against the index and totals. Count index entries with missing details once as incomplete. |
 
 Ignore examples, quoted or fenced headings, comments and empty placeholders. Count identifiable issues once, even if incomplete. Preserve original status, including legacy Needs review. A proposal never proves implementation. A passing snapshot cannot prove that an uncertain original claim was valid.
 

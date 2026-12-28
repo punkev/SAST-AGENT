@@ -90,6 +90,40 @@ def permissions(manifest):
         print("Copilot Chat", package["version"], "tool declarations passed (runtime unverified)")
 
 
+def catalog():
+    entries = re.findall(r"^(\d\d) (.+)$", read(REPORT / "coverage.md"), re.M)
+    check([key for key, _ in entries] == [f"{i:02}" for i in range(1, 43)], "Expected families 01-42")
+    families = dict(entries)
+
+    def sections(path):
+        parts = re.split(r"^## ", read(path), flags=re.M)[1:]
+        return [(title, body) for title, _, body in (part.partition("\n") for part in parts)
+                if re.match(r"^[A-Z] · ", title)]
+
+    index = sections(REPORT / "catalog.md")
+    guide = sections(ROOT / "docs/web-security-coverage.md")
+    check([title[0] for title, _ in index] == list("ABCDEFG"), "Expected seven review areas")
+    check([title for title, _ in index] == [title for title, _ in guide], "Review areas disagree")
+    seen, tags = [], []
+    for (area, entry), (_, details) in zip(index, guide):
+        group = re.findall(r"^Families (.+)$", entry, re.M)
+        check(len(group) == 1, f"{area}: missing family assignment")
+        ids = group[0].split(", ")
+        seen.extend(ids)
+        documented = [(r[0], r[1]) for r in rows(details) if r[0].isdigit()]
+        check(documented == [(key, families.get(key)) for key in ids], f"{area}: family mismatch")
+        categories = [r for r in rows(entry) if r[0].startswith("T")]
+        check(categories and categories == [r[:3] for r in rows(details) if r[0].startswith("T")],
+              f"{area}: category mismatch")
+        for tag, name, mapping in categories:
+            keys = mapping.split(", ")
+            check(name and len(keys) == len(set(keys)) and set(keys) <= families.keys()
+                  and set(keys).intersection(ids), f"{tag}: invalid family mapping")
+            tags.append(tag)
+    check(sorted(seen) == list(families), "Each family must have exactly one area")
+    check(tags == [f"T{i:02}" for i in range(1, 25)], "Expected categories T01-T24")
+
+
 def repository(manifest=None):
     permissions(manifest)
     for base in (GH, ROOT / ".sast-agent/templates", ROOT / "docs", ROOT / "tests"):
@@ -111,15 +145,11 @@ def repository(manifest=None):
     check(handoff("pdf-to-retest-prompts.md") == handoff("retest-issue-template.md"),
           "PDF and manual inputs differ")
 
-    coverage = re.findall(r"^(\d\d) (.+)$", read(REPORT / "coverage.md"), re.M)
-    reference = [(r[0], r[1]) for r in rows(read(ROOT / "docs/web-security-coverage.md"))
-                 if r[0].isdigit()]
-    check(coverage == reference and [int(n) for n, _ in coverage] == list(range(1, 43)),
-          "Coverage families disagree")
+    catalog()
 
     fields = re.findall(r"^([a-z_]+): <", read(REPORT / "handoff.md"), re.M)
     expected = ("run_id report_revision source_revision contributor scope coverage record_id "
-                "original_id claim evidence limitations verification_status severity confidence next_action")
+                "original_id classification claim evidence limitations verification_status severity confidence next_action")
     check(Counter(fields) == Counter(expected.split()), "Contributor handoff fields")
 
     decisions = [r[0].split(" — ")[0] for r in rows(read(REPORT / "review.md"))][2:]

@@ -17,7 +17,7 @@ Use this checklist to write or review one finding, starting with its name and en
 | Finding ID | Stable anchor such as `FINDING-001`. Keep it unchanged across revisions of the same run. | Current |
 | Affected component | Application feature, module, service, endpoint, worker, library or configuration. | Current |
 | One-line finding | State what happened, why it matters and which behavior needs to change. | Suggested |
-| Finding family | Relevant IDs from the [42-family inventory](web-security-coverage.md). One issue can belong to several families. | Current |
+| Finding family | Name the primary area and family, related family IDs and applicable [category tags](web-security-coverage.md). Count the finding once. | Current |
 | Original references | Source finding ID, external report reference, previous assessment or earlier retest. | Conditional |
 | Aliases and duplicate IDs | Map repeated observations to one canonical finding. Keep independently fixable problems separate. | Record |
 | Stable tracking key | A durable cross-run identifier or ticket link that survives moved files and renamed methods. | Suggested |

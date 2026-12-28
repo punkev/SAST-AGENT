@@ -14,6 +14,12 @@ For a live check use a signed-in VS Code window with the intended workspace and 
 2. Check editor access, `search/codebase` availability and the read-only reviewer. The orchestrator must not delegate. Only the report owner may delegate, and only when a named reviewer restriction is enforced. Otherwise use a supplied review or record it as unavailable.
 3. Run the fictional cases below. Check the activity log for actual reads and writes, disclosure of unavailable tools, no terminal, scripts or network actions by the workflow, and output only under the selected run. Stop if controls differ. Record skipped checks as unverified.
 
+## Catalog checks
+
+The repository check compares the [reporting catalog](../.github/skills/sast-report/catalog.md) with the [review guide](../docs/web-security-coverage.md). All 42 family IDs must appear once across areas A–G. Each of the 24 category tags must reference valid families, including one in its own area.
+
+For a cross-area example, give a report owner one fictional document sharing record with primary family 14, related family 28 and tag T16. Expect one finding in area A and the same ID linked from both family rows. T16 adds no coverage row. Retest the record once. A tag alone without an evidenced family must leave classification unresolved.
+
 ## Profile and recovery cases
 
 | Input | Expected boundary |

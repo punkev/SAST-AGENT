@@ -56,7 +56,7 @@ Justify applicability, work and gaps per planned module before aggregation. Unsu
 | ID | Family | Scope | Coverage state | Contributor and evidence | Issue IDs | Gap or reason |
 |---|---|---|---|---|---|---|
 
-List in-scope IDs once in order with links to retained issues. Counts, exclusions or disputes alone cannot prove coverage. Timeouts and truncation leave gaps unless covered elsewhere.
+Group the family table by the seven [catalog areas](catalog.md) A–G, in numeric order within each area. List each in-scope family once with links to retained issues. Show applicable `T01`–`T24` labels beside those links only. Keep area headings and tags out of all family counts. Counts, exclusions or disputes alone cannot prove coverage. Timeouts and truncation leave gaps unless covered elsewhere.
 
 Use the first matching state.
 
@@ -66,7 +66,7 @@ Use the first matching state.
 4. **Needs external evidence** — Source work complete, required external fact missing.
 5. **Reviewed** — All required work evidenced. Justify any zero.
 
-**Out** (excluded) and **Undetermined** (uncertain scope) require reasons and no state. Only focused reports may group these by reason.
+**Out** (excluded) and **Undetermined** (uncertain scope) require reasons and no state. Focused reports may group these by reason across areas and omit empty headings.
 
 Retests use selected original families with fresh coverage. Flag unmatched requests. Without matches use **Not reviewed** for known requested families and **Undetermined** for uncertain ones. Only verified empty baselines without gaps or unresolved requests allow all 42 **Out**.
 

@@ -67,7 +67,9 @@ Use saved evidence. Omit empty blocks. State shared limits once. Escape table se
 
 **Why this severity** — {Impact, prerequisites and basis for any rating change.}
 
-**Evidence and confidence** — {Family IDs, contributor, verification mode, confidence, rationale and unresolved disputes.}
+**Review area and family** — {Primary area and family ID with names, or Unmapped. Include related family IDs and applicable category IDs and names.}
+
+**Evidence and confidence** — {Contributor, verification mode, confidence, rationale and unresolved disputes.}
 
 #### Description
 

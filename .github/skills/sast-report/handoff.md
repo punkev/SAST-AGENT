@@ -12,6 +12,7 @@ coverage: <planned, reviewed, skipped or failed, reasons and next item>
 
 record_id: <stable local key>
 original_id: <supplied ID and source position>
+classification: <primary family, related families and category tags if supplied, else Unknown>
 claim: <observation, control, possible impact and proposed correction>
 evidence: <evidence IDs with redacted citations and observations>
 limitations: <missing links or conflicts>

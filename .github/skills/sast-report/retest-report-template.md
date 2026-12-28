@@ -51,6 +51,7 @@ Write `RUN_DIR/retest-report.md` from saved redacted results. Apply the [decisio
 
 - Original issue: {local key, original ID, baseline status if supplied and page or section}
 - Original severity and classification: {label, reported rationale, type, CWE or score if provided}
+- Review area and family: {original family IDs and applicable category tags, or Unmapped if unavailable}
 - Affected scope: {reported components, locations and environments}
 - Confidence: {level and evidence supporting it}
 

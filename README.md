@@ -42,6 +42,10 @@ The five scan commands accept `profile=<name>`. The default is `standard`. Profi
 
 The orchestrator applies relevant roles in its own session. It has no delegation tool. A combined report separates language-level SQL observations from supplied specialist results. Use `/scan-sql` for the dedicated assessment and exports. Coverage accounts for all 42 families, including exclusions and unknown applicability. The exclusions skip several dependency lockfiles. A manifest alone cannot confirm a resolved version.
 
+## Review catalog
+
+The [seven review areas](docs/web-security-coverage.md) group all 42 reporting families. The [24 categories](.github/skills/sast-report/catalog.md) add detail across families. For example, a file-sharing issue can carry tag `T16` and reference families 14 and 28 while retaining one finding ID. Only families 01–42 receive coverage states. Existing reports without tags remain valid.
+
 ## Retest previously reported issues
 
 1. Attach a published `findings.md` or `secrets-findings.md` directly. For another source, use the [PDF conversion prompt](.sast-agent/templates/pdf-to-retest-prompts.md) in a PDF-capable chat or fill the [manual template](.sast-agent/templates/retest-issue-template.md). Save that handoff as `reported-issues.md` and check its counts and citations.
