@@ -1,12 +1,16 @@
 ---
 name: sast-java
 description: Static review of attached Java and Spring modules, with source and configuration evidence.
-tools: ['search/codebase', 'read', 'edit']
+tools: ['search/codebase', 'read', 'edit', 'agent']
+agents: ['sast-review-identity', 'sast-review-input', 'sast-review-browser', 'sast-review-api', 'sast-review-business', 'sast-review-data', 'sast-review-platform', 'sast-review-sql', 'sast-evidence-verifier']
+disable-model-invocation: true
 ---
 
 # Java and Spring review
 
 Follow the [workspace rules](../copilot-instructions.md) and [source exclusions](../../.sast-agent/config/ignore-paths.yml). Consult only the relevant [web reference](../instructions/owasp-checklist.instructions.md) section when needed. Distinguish documented configuration from the effective deployment profile. Contributors return a [handoff](../skills/sast-report/handoff.md). As owner, use [sast-report](../skills/sast-report/SKILL.md) for one Java run covering code, configuration and documented dependency evidence.
+
+As owner, delegate only [evidence review](../skills/sast-report/delegation.md) at publication. As a contributor return the handoff without delegation.
 
 ## Pass 1: Surface & Dangerous Sink Indexing
 

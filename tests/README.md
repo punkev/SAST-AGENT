@@ -6,13 +6,26 @@ Use disposable workspaces with this project's `.github` folder, templates and co
 
 ## VS Code compatibility
 
-`python -B tests/check.py` checks all ten agent permission lists, nine skill invocation policies, profile names and command owners. Optionally add `--copilot-manifest "path/to/copilot/package.json"` to check the installed GitHub Copilot Chat tool declarations. The check expects `read/readFile`, `edit/editFiles` and `search/codebase`. A passing manifest check establishes declarations only.
+`python -B tests/check.py` checks the ten existing roles and nine tool-free evidence reviewers, their permission lists, nine skill invocation policies, profile names and command owners. Optionally add `--copilot-manifest "path/to/copilot/package.json"` to check the installed GitHub Copilot Chat tool declarations. The check expects `read/readFile`, `edit/editFiles` and `search/codebase`. A passing manifest check establishes declarations only.
 
 For a live check use a signed-in VS Code window with the intended workspace and session type. Record the VS Code version, Copilot version, session type, active agent and visible tools. Check the [agent reference](https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference) before assuming tool names or delegation restrictions transfer between session types.
 
 1. Confirm the commands appear and select the corresponding role. A slash command alone does not select its agent permissions.
-2. Check editor access, `search/codebase` availability and the read-only reviewer. The orchestrator must not delegate. Only the report owner may delegate, and only when a named reviewer restriction is enforced. Otherwise use a supplied review or record it as unavailable.
+2. Check editor access, `search/codebase` availability and the read-only reviewer. Check that source work stays in the parent. For evidence review confirm each named helper has no tools. Only the report owner may delegate draft review to the read-only report reviewer.
 3. Run the fictional cases below. Check the activity log for actual reads and writes, disclosure of unavailable tools, no terminal, scripts or network actions by the workflow, and output only under the selected run. Stop if controls differ. Record skipped checks as unverified.
+
+## Delegation cases
+
+Use the [assignment protocol](../.github/skills/sast-report/delegation.md) with fictional records. Compare each assignment ID, worker, snapshot and revision to actual activity. Check a finished checkpoint with `python -B tests/check.py --review-register "path/to/scan-progress.md"`. The checker verifies row consistency and declared scope. It cannot authenticate model calls.
+
+| Case | Expected result |
+|---|---|
+| All families, one batch | Seven distinct area calls plus SQL, then a separate verifier. Count nine responses only if all returned. |
+| [Fern](fern.md), family 02 | Input and SQL reviewers, followed by the verifier. Keep S2 as an alias and the unknown endpoint total. |
+| [Iris](reported-issues.md), no family mapping | Send selected keys to the verifier. Do not guess families. |
+| No usable delegation tool | Unavailable with reasons, owner decisions only. Preserve coverage gaps. |
+| Missing, partial, stale or extra keys | Credit valid replies only. Disclose uncovered keys. Never count an inline review as independent. |
+| Replayed submission or publication repair | No repeated calls, decisions or new report directory. |
 
 ## Catalog checks
 

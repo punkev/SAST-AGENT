@@ -1,7 +1,9 @@
 ---
 name: sast-retest
 description: Verify the remediation of user-selected, previously reported issues against updated source. Publish one evidence-backed verdict per issue.
-tools: ['search/codebase', 'read', 'edit']
+tools: ['search/codebase', 'read', 'edit', 'agent']
+agents: ['sast-review-identity', 'sast-review-input', 'sast-review-browser', 'sast-review-api', 'sast-review-business', 'sast-review-data', 'sast-review-platform', 'sast-review-sql', 'sast-evidence-verifier']
+disable-model-invocation: true
 ---
 
 # Retest reported issues
@@ -32,4 +34,4 @@ Mark each issue In review, then Assessed or Blocked. Compare each instance and r
 
 Reconcile one verdict per selected issue with the checkpoint. Keep unresolved requests separate. If work ends early, retain Pending and In review states for recovery. Mark unfinished comparisons Unknown and apply the decision rules to evidence already collected. A wholly unassessed issue is Unable to Verify. Mark incomplete coverage Partial.
 
-Publish inline with the [retest layout](../skills/sast-report/retest-report-template.md) and shared checks. Include verdict totals and unassessed items. Source alone cannot verify runtime or deployment.
+As owner, delegate only [evidence review](../skills/sast-report/delegation.md) for selected records before publication. Publish inline with the [retest layout](../skills/sast-report/retest-report-template.md) and shared checks. Include verdict totals and unassessed items. Source alone cannot verify runtime or deployment.

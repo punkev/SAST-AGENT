@@ -42,26 +42,53 @@ def frontmatter(path):
     return fields
 
 
+AREAS = dict(zip("ABCDEFG", ("identity", "input", "browser", "api", "business", "data", "platform")))
+AREA_REVIEWERS = {key: "sast-review-" + value for key, value in AREAS.items()}
+SQL_REVIEWER = "sast-review-sql"
+VERIFIER = "sast-evidence-verifier"
+REVIEWERS = [*AREA_REVIEWERS.values(), SQL_REVIEWER, VERIFIER]
+
+
 def permissions(manifest):
-    tools = ["search/codebase", "read", "edit"]
     owners = {"scan": "orchestrator", "scan-java": "java", "scan-js": "js", "scan-sql": "sql",
               "scan-secrets": "secrets", "retest": "retest", "resume-scan": "resume", "rescan": "resume"}
-    expected = dict.fromkeys(owners.values(), tools)
+    expected = {role: ["search/codebase", "read", "edit", "agent"] for role in owners.values()}
     expected.update({"verifier": ["read", "edit"], "report-reviewer": ["read"],
                      "report-owner": ["read", "edit", "agent"]})
+    delegates = dict.fromkeys(owners.values(), REVIEWERS)
+    delegates["sql"] = [AREA_REVIEWERS["B"], SQL_REVIEWER, VERIFIER]
+    delegates["secrets"] = [AREA_REVIEWERS["F"], VERIFIER]
+    delegates["report-owner"] = [*REVIEWERS, "sast-report-reviewer"]
     agents = {role: GH / "agents" / f"sast-{role}.agent.md" for role in expected}
-    check(set((GH / "agents").glob("*.agent.md")) == set(agents.values()), "Unexpected or missing agent")
+    workers = {name: GH / "agents" / f"{name}.agent.md" for name in REVIEWERS}
+    files = set(agents.values()) | set(workers.values())
+    check(set((GH / "agents").glob("*.agent.md")) == files, "Unexpected or missing agent")
     for role, path in agents.items():
         meta = frontmatter(path)
-        delegate = role == "report-owner"
         fields = {"name", "description", "tools"}
-        if delegate:
+        if role != "report-reviewer":
+            fields.add("disable-model-invocation")
+            check(meta.get("disable-model-invocation") == "true", f"{role}: owner callable as worker")
+        if role in delegates:
             fields.add("agents")
+            check(ast.literal_eval(meta.get("agents", "[]")) == delegates[role], f"{role}: delegation targets")
+            check("sast-report/delegation.md" in read(path), f"{role}: missing review workflow")
         check(meta.keys() == fields, f"{role}: unexpected or missing agent fields")
         check(meta["name"] == "sast-" + role and ast.literal_eval(meta["tools"]) == expected[role],
               f"{role}: name or permissions changed")
-        if delegate:
-            check(ast.literal_eval(meta["agents"]) == ["sast-report-reviewer"], "Reviewer restriction")
+
+    protocol = read(REPORT / "delegation.md")
+    check("delegation.md" in read(REPORT / "SKILL.md"), "Reporting bypasses evidence review")
+    expected_routes = AREA_REVIEWERS | {"SQL": SQL_REVIEWER}
+    routes = list(rows(protocol))[:len(expected_routes) + 2]
+    check(routes[2:] == [[area, f"[{name}](../../agents/{name}.agent.md)"]
+                         for area, name in expected_routes.items()], "Reviewer routing mismatch")
+    for name, path in workers.items():
+        meta = frontmatter(path)
+        check(meta.keys() == {"name", "description", "tools", "user-invocable"}
+              and meta["name"] == name and meta["tools"] == "[]" and meta["user-invocable"] == "false",
+              f"{name}: expected a tool-free, subagent-only reviewer")
+        check(path.name in protocol, f"{name}: unreachable reviewer")
 
     skills = {p.parent.name: p for p in (GH / "skills").glob("*/SKILL.md")}
     check(skills.keys() == set(owners) | {"sast-report"}, "Unexpected or missing skill")
@@ -122,6 +149,58 @@ def catalog():
             tags.append(tag)
     check(sorted(seen) == list(families), "Each family must have exactly one area")
     check(tags == [f"T{i:02}" for i in range(1, 25)], "Expected categories T01-T24")
+
+
+def review_register(progress):
+    """Check internal consistency only. Actual calls must be confirmed in host activity."""
+    revisions = re.findall(r"^Revision: (\d+)$", progress, re.M)
+    sections = re.split(r"^## Evidence review\s*$", progress, flags=re.M)
+    check(len(revisions) == 1 and len(sections) == 2, "Expected one revision and one review register")
+    section = re.split(r"^## ", sections[1], maxsplit=1, flags=re.M)[0]
+    scope = re.findall(r"^Review families: (.+)$", section, re.M)
+    check(len(scope) == 1, "Expected the declared review family selection")
+    groups = re.findall(r"^## ([A-G]) · .+\n\nFamilies (.+)$", read(REPORT / "catalog.md"), re.M)
+    areas = {key: AREA_REVIEWERS[area] for area, keys in groups for key in keys.split(", ")}
+    selected = scope[0].split(", ")
+    check(len(selected) == len(set(selected)), "Repeated review family")
+    families = {"all": set(areas), "unmapped": set()}.get(scope[0], set(selected))
+    check(families <= areas.keys(), "Unknown review family")
+    required = {areas[f] for f in families} | {VERIFIER}
+    if "02" in families:
+        required.add(SQL_REVIEWER)
+
+    def keys(cell):
+        items = [s.strip() for s in cell.split(",")] if cell != "—" else []
+        check(all(items) and len(set(items)) == len(items), "Empty or repeated review key")
+        return set(items)
+
+    table = list(rows(section))
+    header = ["Assignment", "Reviewer", "Revision", "Assigned keys", "Returned keys", "State", "Call reference or gap"]
+    check(len(table) > 1 and table[0] == header and len(table[1]) == len(header)
+          and all(re.fullmatch(r":?-{3,}:?", cell) for cell in table[1]), "Review register header")
+    assignments, assigned, returned = set(), {}, Counter()
+    for row in table[2:]:
+        check(len(row) == 7, "Malformed review assignment")
+        job, reviewer, rev, requested, received, state, reason = row
+        check(job and job != "—" and job not in assignments and reviewer in required,
+              "Duplicate or unexpected assignment")
+        check(rev == revisions[0] and reason and reason != "—", f"{job}: stale or undocumented review")
+        want, got = keys(requested), keys(received)
+        previous = assigned.setdefault(reviewer, set())
+        check(want and want.isdisjoint(previous) and got <= want, f"{job}: invalid assignment keys")
+        if got:
+            check(state == ("Returned" if got == want else "Partial"), f"{job}: inconsistent reply")
+        else:
+            check(state in ("Failed", "Unavailable"), f"{job}: no accepted reply")
+        previous.update(want)
+        assignments.add(job)
+        returned[state] += 1
+
+    check(assigned.keys() == required, "Missing required reviewers")
+    check(all("scope" not in ids or len(ids) == 1 for ids in assigned.values()), "Mixed scope and record keys")
+    records = set().union(*assigned.values()) - {"scope"}
+    check(assigned[VERIFIER] == (records or {"scope"}), "Incomplete verifier assignment")
+    print(f"Register consistent: {returned['Returned']}/{len(assignments)} assignments fully returned")
 
 
 def repository(manifest=None):
@@ -273,8 +352,11 @@ if __name__ == "__main__":
     parser.add_argument("--require-checks", action="store_true",
                         help="Require a publication check marker even for older checkpoints")
     parser.add_argument("--copilot-manifest", type=Path, help="Optional installed Copilot Chat package.json")
+    parser.add_argument("--review-register", type=Path, help="Check a completed scan-progress.md review table")
     args = parser.parse_args()
     repository(args.copilot_manifest)
+    if args.review_register:
+        review_register(read(args.review_register))
     if args.fern:
         fern(args.fern, args.require_checks)
     if args.iris:

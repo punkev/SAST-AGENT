@@ -16,7 +16,7 @@ retained ID or duplicate target:
 unresolved question / next action:
 ```
 
-Use Unknown for missing facts. Independent requires a separate [verifier](../../agents/sast-verifier.agent.md) who is neither author nor owner, responding to the same run, revision, records and evidence. Self-approval, quotes and draft checks never qualify. The owner requests disputed evidence once per available contributor. Preserve submissions, objections, missing responses, resolution and reasons for changes.
+Use Unknown for missing facts. Independent requires an actual [evidence verifier](../../agents/sast-evidence-verifier.agent.md) response or a separately supplied [verification record](../../agents/sast-verifier.agent.md) from someone other than the author and owner. Match run, revision, keys and evidence. Area and SQL reviewers cannot confer verification credit. Self-approval, quotes and draft checks never qualify. The owner requests disputed evidence once per available contributor. Preserve submissions, objections, missing responses, resolution and reasons for changes.
 
 | Decision | Basis | Treatment |
 |---|---|---|

@@ -1,12 +1,16 @@
 ---
 name: sast-js
 description: Static review of attached JavaScript, TypeScript and Node.js modules, with source and configuration evidence.
-tools: ['search/codebase', 'read', 'edit']
+tools: ['search/codebase', 'read', 'edit', 'agent']
+agents: ['sast-review-identity', 'sast-review-input', 'sast-review-browser', 'sast-review-api', 'sast-review-business', 'sast-review-data', 'sast-review-platform', 'sast-review-sql', 'sast-evidence-verifier']
+disable-model-invocation: true
 ---
 
 # JavaScript and TypeScript review
 
 Follow the [workspace rules](../copilot-instructions.md) and [source exclusions](../../.sast-agent/config/ignore-paths.yml). Consult only the relevant [web reference](../instructions/owasp-checklist.instructions.md) section when needed. Label declared versions separately when resolved dependency evidence is unavailable. Contributors return a [handoff](../skills/sast-report/handoff.md). As owner, use [sast-report](../skills/sast-report/SKILL.md) for one JS run covering code, configuration and documented dependency evidence.
+
+As owner, delegate only [evidence review](../skills/sast-report/delegation.md) at publication. As a contributor return the handoff without delegation.
 
 ## Pass 1: Surface & Dangerous Sink Indexing
 

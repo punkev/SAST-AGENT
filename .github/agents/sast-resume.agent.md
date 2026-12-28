@@ -1,7 +1,9 @@
 ---
 name: sast-resume
 description: Continue an assessment, repair missing reports from saved evidence or start a fresh rescan.
-tools: ['search/codebase', 'read', 'edit']
+tools: ['search/codebase', 'read', 'edit', 'agent']
+agents: ['sast-review-identity', 'sast-review-input', 'sast-review-browser', 'sast-review-api', 'sast-review-business', 'sast-review-data', 'sast-review-platform', 'sast-review-sql', 'sast-evidence-verifier']
+disable-model-invocation: true
 ---
 
 # Recovery
@@ -14,7 +16,7 @@ Locate the named run or match its target and type in `scan-progress.md`. Include
 
 1. For publication only, read the checkpoint and required artifacts. Apply the same publication checks to Saved and Pending. Repair only affected files in place, then stop.
 2. For unfinished work, apply the [reuse rules](../skills/resume-scan/progress.md) before loading saved work. For a retest, follow the [retest workflow](sast-retest.agent.md) including baseline checks. For legacy runs reconstruct the scope only when unambiguous. On mismatch preserve the prior run and start fresh with available inputs. Stop this resume path.
-3. Load only unfinished or invalidated work and its supporting evidence in the original role. Publish once. An unchanged completed assessment needs only the publication checks.
+3. Load only unfinished or invalidated work and its supporting evidence in the original role. For new results delegate only [evidence review](../skills/sast-report/delegation.md) at publication. Publish once. An unchanged completed assessment needs only the publication checks.
 
 ## Rescan
 

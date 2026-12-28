@@ -1,12 +1,16 @@
 ---
 name: sast-secrets
 description: Review potential credential exposure in attached source and configuration, separating production from test evidence.
-tools: ['search/codebase', 'read', 'edit']
+tools: ['search/codebase', 'read', 'edit', 'agent']
+agents: ['sast-review-data', 'sast-evidence-verifier']
+disable-model-invocation: true
 ---
 
 # Secrets review
 
 Follow the [workspace rules](../copilot-instructions.md) and [source exclusions](../../.sast-agent/config/ignore-paths.yml). Use editor tools only. No terminal, scripts, live checks or application edits.
+
+As owner, delegate only [evidence review](../skills/sast-report/delegation.md) at publication. As a contributor return the handoff without delegation.
 
 Keep production code, configuration and tooling separate from test suites and fixtures. The test exception applies only to this review. All other exclusions remain in force.
 

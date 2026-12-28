@@ -39,9 +39,13 @@ Keep `Profile: {assessment profile or Unknown}`, selection, limits, baseline and
 - **Saved** — Recheck all artifacts under step 4 even for matching revisions. Return intact links unless review was requested.
 - **Pending** — Set before publication or repair. Clear stale checks. Repair only affected files, preserving legacy labels and schemas. Keep historical labels on reassessment. Never infer decisions from totals.
 
+## Automatic evidence review
+
+For new or changed results, run [independent evidence review](delegation.md) once after collecting the records and before final decisions. Use only the named reviewers permitted by the active owner. Without that capability disclose unavailable review. Never delegate source work. Preserve the review history on repair. The standalone `sast-verifier` works directly without delegation.
+
 ## Publish once
 
 1. Confirm scope and profile. Map supplied evidence to the [reporting catalog](catalog.md) and keep the primary family, related families and applicable category tags in the checkpoint. Set Complete or Partial using [coverage](coverage.md) for `coverage.md`. Load only the matching layout and rules.
-2. For retests use the [retest layout](retest-report-template.md). Otherwise record [decisions](review.md) before filling the [findings layout](report-template.md). Combine code and redacted secrets for full runs.
+2. For retests use the [retest layout](retest-report-template.md). Otherwise record [decisions](review.md) and reconcile verifier replies before filling the [findings layout](report-template.md). Combine code and redacted secrets for full runs.
 3. Derive the index and summary from details. Only standalone SQL needs [SQL exports](sql-exports.md).
 4. Apply all five [publication checks](publication.md) before Saved. Return verified links, status, counts, review mode, gaps and first action. If writes fail, return redacted results inline and identify missing or stale outputs.

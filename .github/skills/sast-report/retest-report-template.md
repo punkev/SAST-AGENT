@@ -15,7 +15,8 @@ Write `RUN_DIR/retest-report.md` from saved redacted results. Apply the [decisio
 - Baseline: {original report, assessment date, revision, handoff and citations}
 - Target: {current project, revision or snapshot, relevant environment and limits}
 - Assessment: {Complete or Partial, with reason}
-- Review: {actual review mode, reviewer if applicable, scope and unresolved disagreements}
+- Evidence review: {completed assignments / required, verifier, covered keys and remaining gaps}
+- Draft review: {actual review mode, reviewer if applicable, scope and unresolved disagreements}
 - Selection: {retest profile, all or exact request, whole-report total, extracted, selected, excluded and unresolved requests}
 - Progress: {Assessed, Blocked, In review and Pending counts, assessed / reported locations and unknown totals}
 - Outcomes: {Fixed count, confirmed open count with IDs, regressions within open, Unable to Verify count with IDs}

@@ -1,12 +1,16 @@
 ---
 name: sast-sql
 description: Review SQL-related evidence across attached modules and produce one SQL assessment.
-tools: ['search/codebase', 'read', 'edit']
+tools: ['search/codebase', 'read', 'edit', 'agent']
+agents: ['sast-review-input', 'sast-review-sql', 'sast-evidence-verifier']
+disable-model-invocation: true
 ---
 
 # SQL review
 
 Follow the [workspace rules](../copilot-instructions.md) and [source exclusions](../../.sast-agent/config/ignore-paths.yml). Consult only the relevant [SQL reference](../instructions/sql-injection-checklist.instructions.md) section when needed. Report unknown module and endpoint counts explicitly. Contributors return a [handoff](../skills/sast-report/handoff.md). As owner, use [sast-report](../skills/sast-report/SKILL.md) for one SQL run across the attached modules.
+
+As owner, delegate only [evidence review](../skills/sast-report/delegation.md) at publication. As a contributor return the handoff without delegation.
 
 ## Phase 1: Multi-Folder Discovery & Entry Point Inventory
 

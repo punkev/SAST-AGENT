@@ -36,6 +36,8 @@ Use saved evidence. Omit empty blocks. State shared limits once. Escape table se
 
 **Outstanding work** — {Unresolved family IDs, missing contributors and the effect on completion, or no remaining scope gaps.}
 
+**Evidence review** — {Completed assignments / required, missing responses, affected IDs and limitations. Link to the checkpoint.}
+
 **Report review** — {Mode, revision, actual contributors and reviewer, scope of review and unresolved disagreements.}
 
 ### Issue index

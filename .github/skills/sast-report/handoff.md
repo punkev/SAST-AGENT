@@ -26,4 +26,6 @@ Define evidence once per run, snapshot and contributor. Cite root, file, symbol 
 
 The owner maps legacy fields by meaning. Hold late batches apart until their assignment revision and evidence match. Exclude mismatched runs or snapshots with reasons. Flag unknown provenance. Within scope, key by contributor, root and record ID. Assign stable keys to collisions or missing IDs. Count identical replays once. Preserve conflicting versions for review.
 
+For [delegated reviews](delegation.md) the owner sends only the permitted redacted subset of these fields. Omit code, file contents and proposed judgments from the verification request.
+
 After the first batch send only changes. Include definitions absent from the matching checkpoint. Flag unresolved references. Reopen decisions affected by changed evidence.
